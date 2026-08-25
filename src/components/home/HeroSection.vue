@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '../../composables/useI18n'
 import { track } from '../../composables/useAnalytics'
 
@@ -26,21 +27,19 @@ const { t, lp } = useI18n()
       </p>
       <!-- Both CTAs are destinations, not in-page jumps: the primary one used to
            scroll to the blog teaser instead of opening the blog. -->
+      <!-- `as-child` tiene le CTA come veri <a href>: sono link indicizzabili,
+           non bottoni con un handler. -->
       <div class="mt-10 flex flex-wrap gap-3.5">
-        <RouterLink
-          :to="lp('/blog')"
-          class="rounded-full bg-brand px-7 py-3.5 text-[16px] font-medium text-white no-underline transition-opacity hover:opacity-90"
-          @click="track('cta_click', { cta: 'blog' })"
-        >
-          {{ t.ctaBlog }}
-        </RouterLink>
-        <RouterLink
-          :to="lp('/projects')"
-          class="rounded-full bg-surface px-7 py-3.5 text-[16px] font-medium text-ink no-underline transition-colors hover:bg-surface-2"
-          @click="track('cta_click', { cta: 'work' })"
-        >
-          {{ t.ctaWork }}
-        </RouterLink>
+        <Button as-child variant="brand" size="cta" class="no-underline">
+          <RouterLink :to="lp('/blog')" @click="track('cta_click', { cta: 'blog' })">
+            {{ t.ctaBlog }}
+          </RouterLink>
+        </Button>
+        <Button as-child variant="soft" size="cta" class="no-underline">
+          <RouterLink :to="lp('/projects')" @click="track('cta_click', { cta: 'work' })">
+            {{ t.ctaWork }}
+          </RouterLink>
+        </Button>
       </div>
     </div>
 

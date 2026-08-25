@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '../composables/useI18n'
 import { useConsent, initConsentFromStorage } from '../composables/useConsent'
 
@@ -28,20 +29,12 @@ onMounted(() => {
     <div class="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-4">
       <p class="m-0 max-w-[620px] text-[14px] leading-[1.5] text-night-text">{{ t.consentText }}</p>
       <div class="flex shrink-0 gap-2.5">
-        <button
-          type="button"
-          class="cursor-pointer rounded-full border border-night-line bg-transparent px-5 py-2 text-[14px] font-medium text-night-text transition-colors hover:border-night-line-strong hover:text-white"
-          @click="deny"
-        >
+        <Button variant="night" size="pill" @click="deny">
           {{ t.consentReject }}
-        </button>
-        <button
-          type="button"
-          class="cursor-pointer rounded-full bg-brand px-5 py-2 text-[14px] font-medium text-white transition-opacity hover:opacity-90"
-          @click="grant"
-        >
+        </Button>
+        <Button variant="brand" size="pill" @click="grant">
           {{ t.consentAccept }}
-        </button>
+        </Button>
       </div>
     </div>
   </div>

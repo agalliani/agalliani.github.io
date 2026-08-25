@@ -62,7 +62,17 @@ Italian is the default and lives at the bare paths; English is the same tree und
 - `vercel.json` gives `sitemap.xml`/`robots.txt`/`rss.xml` correct content-type + caching and rewrites everything else to the SPA entry.
 
 ### Styling
-Tailwind **v4**, configured in CSS: `src/assets/main.css` uses `@import "tailwindcss"` and defines the theme in an `@theme` block. **`tailwind.config.js` is vestigial (v3-style) and not the active source of theme tokens** — edit `main.css` for theme changes. PostCSS uses `@tailwindcss/postcss`. Design is dark-mode (slate-950 bg, amber-400 accent).
+Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of theme tokens (there is no `tailwind.config.js` — it was a dead v3-style file and was removed). PostCSS uses `@tailwindcss/postcss`; there is deliberately **no `@tailwindcss/vite` plugin**, because swapping the bundler plugin in a project that also runs `vite-ssg` + `VitePWA` buys nothing. Design is a light, minimal Apple-ish palette (white bg, `--color-ink` text, `--color-brand` blue accent); the `night-*` tokens are for the one dark section (BlogSection) and the consent bar, not a dark mode — the site has no `.dark` toggle.
+
+### shadcn-vue
+`ui.shadcn.com` is React-only. The library in use is **shadcn-vue** (`shadcn-vue.com`), the Vue port: same token names and CLI, components built on **reka-ui** instead of Radix. Config in `components.json`; generated components land in `src/components/ui/<name>/` and are **ours to edit** — that is the point of the tool.
+
+- `npx shadcn-vue@latest add <name>` to pull a new primitive. The CLI resolves `@/*` from the **root `tsconfig.json`**, which is a solution file (`files: []`); the alias there exists only for the CLI, the build reads `tsconfig.app.json`.
+- **Theme:** `main.css` holds the site palette in `@theme` (literal hex, the source of truth) and maps the shadcn tokens onto it in `:root` (`--foreground: var(--color-ink)`, `--border: var(--color-line)`, `--ring: var(--color-brand)`, …), which `@theme inline` then exposes as `--color-*`. Adding a shadcn component must never change the site's colors, and changing a colour in `@theme` must propagate to the components. The `.dark` block is mapped to the `night-*` palette and is currently never active.
+- `init` injects a Google-Fonts `@import` for Geist and forces `font-sans` on `<body>`. Both were removed on purpose: the site uses the system stack (`--font-ui`) and does not want a render-blocking font request. **Re-check `main.css` after any future `init`/`apply`.**
+- Site-specific variants (`brand`/`soft`/`night` + sizes `cta`/`pill` on Button; `meta`/`tech` on Badge) live in the components' `index.ts` `cva` blocks, not as class strings scattered through templates.
+- **SSG rules.** Pure primitives (Button, Badge, Breadcrumb, Card) prerender fine. Anything with an overlay or floating layer (`Dialog`, `Popover`, `Tooltip`, `NavigationMenu`, `Carousel`, `Sheet`) must go behind the client-only pattern used in `ConsentBanner.vue` (a `mounted` ref flipped in `onMounted`) or `<ClientOnly>`. And **never** introduce module-level mutable state in a wrapper (toast queues, global dialog stores, `useColorMode`): vite-ssg prerenders routes concurrently in one process — that is the bug that forced `lang` to become a per-app-instance ref in `main.ts`.
+- Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ### Home page
 `src/views/HomeView.vue` is a single-page composition of section components (`Hero`, `Projects`, `Publications`, `Skills`, `Footer`, `Navbar`) with in-page anchor navigation (`#hero`, `#projects`, etc.).

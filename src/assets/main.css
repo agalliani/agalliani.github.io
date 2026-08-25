@@ -1,16 +1,16 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-vue/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+ * Palette del sito — unica fonte di verità.
+ * I token shadcn qui sotto sono ALIAS di questi valori, non una seconda
+ * palette: aggiungere un componente shadcn non deve poter cambiare i colori
+ * del sito, e cambiare un colore qui deve propagarsi ai componenti shadcn.
+ * ------------------------------------------------------------------------- */
 @theme {
-  /* --- Legacy dark theme (still used by /blog views + old components) --- */
-  --color-primary: #0F172A;
-  --color-primary-light: #1E293B;
-  --color-primary-dark: #020617;
-  --color-accent: #F59E0B;
-  --color-accent-hover: #D97706;
-  --color-accent-secondary: #14B8A6;
-  --color-text-main: #E2E8F0;
-  --color-text-muted: #94A3B8;
-
   /* --- Home redesign: minimal / Apple-style light palette --- */
   /* Text */
   --color-ink: #1d1d1f;
@@ -33,6 +33,8 @@
   --color-night-faint: #8e8e93;
   --color-sky: #6ab0ff;
   --color-badge-line: #3a5a7a;
+  /* Rosso di sistema: nessun equivalente nella palette, serve a --destructive */
+  --color-danger: #d70015;
 
   /* Fonts */
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -40,6 +42,142 @@
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 }
 
-body {
-  @apply bg-white text-ink;
+/* ---------------------------------------------------------------------------
+ * Token shadcn-vue, mappati sulla palette qui sopra.
+ * Sono custom property CSS: si risolvono a runtime, quindi l'ordine di
+ * dichiarazione rispetto a @theme non conta.
+ * ------------------------------------------------------------------------- */
+:root {
+  --radius: 0.625rem;
+
+  --background: #ffffff;
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-surface);
+  --muted-foreground: var(--color-ink-soft);
+  --accent: var(--color-surface-2);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-danger);
+  --border: var(--color-line);
+  --input: var(--color-line-strong);
+  --ring: var(--color-brand);
+
+  --chart-1: var(--color-brand);
+  --chart-2: var(--color-sky);
+  --chart-3: var(--color-ink-soft);
+  --chart-4: var(--color-ink-faint);
+  --chart-5: var(--color-line-strong);
+
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-ink);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--color-surface-2);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-line);
+  --sidebar-ring: var(--color-brand);
+}
+
+/*
+ * Il sito è light-only e non esiste alcun toggle che aggiunga `.dark`: questo
+ * blocco non è mai attivo oggi. Vale comunque la pena tenerlo mappato sulla
+ * palette `night-*` (quella della BlogSection), perché i componenti shadcn
+ * generati contengono classi `dark:` — senza fallback definiti, un eventuale
+ * dark mode futuro partirebbe con colori rotti invece che semplicemente
+ * inattivi.
+ */
+.dark {
+  --background: var(--color-night);
+  --foreground: var(--color-surface);
+  --card: var(--color-night-card);
+  --card-foreground: var(--color-surface);
+  --popover: var(--color-night-card);
+  --popover-foreground: var(--color-surface);
+  --primary: var(--color-surface);
+  --primary-foreground: var(--color-night);
+  --secondary: var(--color-night-card);
+  --secondary-foreground: var(--color-surface);
+  --muted: var(--color-night-card);
+  --muted-foreground: var(--color-night-text);
+  --accent: var(--color-night-line);
+  --accent-foreground: var(--color-surface);
+  --destructive: #ff453a;
+  --border: var(--color-night-line);
+  --input: var(--color-night-line-strong);
+  --ring: var(--color-sky);
+
+  --sidebar: var(--color-night-card);
+  --sidebar-foreground: var(--color-surface);
+  --sidebar-primary: var(--color-surface);
+  --sidebar-primary-foreground: var(--color-night);
+  --sidebar-accent: var(--color-night-line);
+  --sidebar-accent-foreground: var(--color-surface);
+  --sidebar-border: var(--color-night-line);
+  --sidebar-ring: var(--color-sky);
+}
+
+@theme inline {
+  /*
+   * `--font-sans` è lo stack UI del sito, non Geist: l'init di shadcn-vue
+   * inserisce un @import di Google Fonts e forza `font-sans` sul body, cosa
+   * che sostituirebbe il font di sistema su tutto il sito e aggiungerebbe una
+   * richiesta render-blocking. Rimosso di proposito.
+   */
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

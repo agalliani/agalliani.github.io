@@ -12,6 +12,14 @@
     }
   ],
   "compilerOptions": {
-    "module": "NodeNext"
+    "module": "NodeNext",
+
+    // `files: []` means nothing is compiled through this solution file — the
+    // alias below is here only so tooling that reads the root tsconfig (the
+    // shadcn-vue CLI) can resolve `@/*`. The build reads tsconfig.app.json.
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   }
 }

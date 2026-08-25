@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import MiniGallery from '../MiniGallery.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '../../composables/useI18n'
 import { track, trackOutbound } from '../../composables/useAnalytics'
 import type { Project } from '../../data/projects'
@@ -36,18 +38,14 @@ const onToggleExpand = () => {
 
     <div class="flex flex-1 flex-col p-6">
       <div v-if="project.status === 'wip'" class="mb-3">
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-soft"
-        >
+        <Badge variant="meta" class="gap-1.5">
           <span class="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" aria-hidden="true"></span>
           {{ t.statusWip }}
-        </span>
+        </Badge>
       </div>
 
       <div v-if="project.badge" class="mb-3">
-        <span class="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-soft">
-          {{ project.badge }}
-        </span>
+        <Badge variant="meta">{{ project.badge }}</Badge>
       </div>
 
       <h3 class="text-[20px] font-semibold tracking-[-0.01em] text-ink">{{ project.title }}</h3>
@@ -61,23 +59,24 @@ const onToggleExpand = () => {
           :class="{ 'line-clamp-3': !expanded }"
           v-html="project.desc"
         ></div>
-        <button
-          type="button"
-          class="mt-2 cursor-pointer bg-transparent text-[13px] font-semibold text-brand hover:underline"
+        <!--
+          Resta un line-clamp e non un Collapsible: il testo completo è sempre
+          nel DOM, quindi finisce nell'HTML prerenderizzato ed è indicizzabile.
+          Collapsible smonterebbe il contenuto, togliendo le descrizioni dei
+          progetti dalle pagine statiche.
+        -->
+        <Button
+          variant="link"
+          size="sm"
+          class="mt-2 h-auto px-0 text-[13px] font-semibold text-brand"
           @click="onToggleExpand"
         >
           {{ expanded ? t.showLess : t.readMore }}
-        </button>
+        </Button>
       </div>
 
       <div class="mt-4 flex flex-wrap gap-2">
-        <span
-          v-for="tech in project.tech"
-          :key="tech"
-          class="rounded-md bg-surface px-2 py-1 font-mono text-[11px] text-ink-soft"
-        >
-          {{ tech }}
-        </span>
+        <Badge v-for="tech in project.tech" :key="tech" variant="tech">{{ tech }}</Badge>
       </div>
 
       <div class="mt-auto space-y-3 pt-5">
