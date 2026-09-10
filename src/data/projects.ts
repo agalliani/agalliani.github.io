@@ -142,6 +142,16 @@ export const featuredWork: FeaturedProject[] = [
 // order below only has to express the ranking among the finished ones.
 const webApps: Project[] = [
   {
+    id: 'mcp-server-bwt',
+    title: 'Bing Webmaster Tools MCP Server',
+    subtitle: 'Model Context Protocol for Claude & Antigravity',
+    desc: 'An open-source <strong>Model Context Protocol (MCP)</strong> server bridging AI assistants (Claude Desktop, Antigravity) with the Bing Webmaster Tools API.<br><br><strong>Key Engineering:</strong> Diagnosed and resolved strict schema validation issues, engineered RFC 3339 UTC date normalization, fixed FastMCP decorator argument inspection, and added full automated test coverage.',
+    tech: ['Model Context Protocol', 'Python', 'FastMCP', 'Pydantic', 'RFC 3339', 'Pytest'],
+    link: 'https://github.com/agalliani/mcp-server-bwt',
+    linkLabel: 'View on GitHub',
+    badge: 'Open Source',
+  },
+  {
     id: 'oxymeter',
     title: 'Oxymeter | Sports Tech',
     subtitle: 'IoT Device Companion App',
