@@ -2,8 +2,38 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/blog",
+      "destination": "/hab",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/hab/:slug",
+      "permanent": true
+    },
+    {
       "source": "/en/blog/mandare-un-pezzo-di-me-in-stratosfera",
-      "destination": "/en/blog/send-a-piece-of-myself-to-the-stratosphere",
+      "destination": "/en/hab/send-a-piece-of-myself-to-the-stratosphere",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog",
+      "destination": "/en/hab",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog/:slug",
+      "destination": "/en/hab/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/lavori",
+      "permanent": true
+    },
+    {
+      "source": "/en/projects",
+      "destination": "/en/work",
       "permanent": true
     }
   ],

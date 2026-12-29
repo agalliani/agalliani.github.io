@@ -31,7 +31,7 @@ defineProps<{ items: { name: string; path: string }[] }>()
     <BreadcrumbList class="m-0 gap-2 p-0 text-[14px] text-ink-faint">
       <template v-for="(item, i) in items" :key="item.path">
         <BreadcrumbSeparator v-if="i > 0" class="text-line-strong"> / </BreadcrumbSeparator>
-        <BreadcrumbItem class="gap-2">
+        <BreadcrumbItem class="min-w-0 gap-2">
           <BreadcrumbLink
             v-if="i < items.length - 1"
             as-child
@@ -40,7 +40,7 @@ defineProps<{ items: { name: string; path: string }[] }>()
             <RouterLink :to="item.path">{{ item.name }}</RouterLink>
           </BreadcrumbLink>
           <!-- Current page: truncated because a post title is a full sentence. -->
-          <BreadcrumbPage v-else class="max-w-[42ch] truncate text-ink-soft">
+          <BreadcrumbPage v-else class="max-w-[min(42ch,60vw)] truncate text-ink-soft">
             {{ item.name }}
           </BreadcrumbPage>
         </BreadcrumbItem>

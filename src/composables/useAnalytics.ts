@@ -23,8 +23,6 @@ export type AnalyticsEvent =
   | 'page_not_found'
   | 'scroll_depth'
   | 'read_complete'
-  | 'gallery_open'
-  | 'project_expand'
 
 export type AnalyticsParams = Record<string, string | number | boolean>
 
@@ -52,7 +50,7 @@ export function trackPageView(path: string, title: string): void {
 
 /**
  * Click on a link leaving the site. `context` says *where* on the site it was
- * (featured_work, project_card, footer_social, post_body, …) — that's the part
+ * (work_page, footer_social, post_body, …) — that's the part
  * worth segmenting on, so register it as a custom dimension in GA4.
  */
 export function trackOutbound(url: string, label: string, context: string): void {

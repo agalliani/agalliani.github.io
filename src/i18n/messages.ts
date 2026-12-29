@@ -1,239 +1,135 @@
-// Centralised IT/EN copy for the home page and the /projects page chrome.
-// Project *descriptions* live in src/data/projects.ts and are English-only for
-// now (see the `desc` field there); everything a visitor reads as UI chrome —
-// nav, section headings, CTAs, labels — is translated here.
-//
-// Kept as a plain typed dictionary (no vue-i18n) — see useI18n() for the why.
+// UI copy that belongs to no single piece of content: navigation, labels,
+// page headings, meta descriptions. The content itself (the mission, logbook
+// notes, work items) lives in src/content, one file per subject.
 
 export type Lang = 'it' | 'en'
 
-export interface Messages {
-  // Header / nav
-  navHome: string
-  navWork: string
-  navBlog: string
-  navContact: string
+/** A text in both languages. Forgetting one fails `npm run type-check`. */
+export type Localized<T = string> = Record<Lang, T>
 
-  // Hero
-  role: string
-  heroTag: string
-  heroLead: string
-  ctaBlog: string
-  ctaWork: string
+const it = {
+  brand: 'Il pallone di Andrea Galliani',
+  skipToContent: 'Vai al contenuto',
+  navHome: 'Home',
+  navMilestones: 'Le tappe',
+  navLogbook: 'Diario',
+  navWork: 'Lavori',
+  switchLang: 'English',
 
-  // Blog section (dark)
-  blogKicker: string
-  blogTitle: string
-  blogLead: string
-  blogLatest: string
-  blogAllPosts: string
+  milestonesClosed: (n: number) =>
+    n === 0 ? 'Nessuna tappa chiusa, per ora' : n === 1 ? 'Una tappa chiusa' : `${n} tappe chiuse`,
+  nextStep: 'Il prossimo passo',
+  nextStepDone: 'È chiuso quando',
+  decisions: 'Già deciso',
+  intentions: 'Cosa viene dopo',
+  intentionsLead: 'Sono intenzioni: le rivedo un passo alla volta.',
 
-  // Blog pages (/blog and /blog/:slug)
-  blogPageLead: string
-  blogEmpty: string
-  backBlog: string
-  moreReading: string
-  postNotFound: string
-  postNotFoundLead: string
+  logbookTitle: 'Diario di bordo',
+  logbookLead: 'A ogni tappa scrivo cosa ho scelto, i numeri veri e cosa non mi torna.',
+  logbookLatest: 'Dal diario',
+  logbookAll: 'Leggi tutto il diario',
+  logbookEmpty: 'Il diario è ancora vuoto.',
+  noteChoice: 'Scelta',
+  noteNumber: 'Numero',
+  noteOpen: 'Da capire',
+  entryBack: 'Torna al diario',
+  entryMore: 'Continua a leggere',
+  entryNotFound: 'Pagina del diario non trovata',
+  entryNotFoundLead: 'La pagina che cerchi non esiste o è stata spostata.',
 
-  // Selected work (home) + projects page
-  workKicker: string
-  workTitle: string
-  workLead: string
-  allWork: string
-  // Curated one-liners for the featured rows on the home page.
-  oxy: string
-  tl: string
-  dalila: string
-  falegnameria: string
-  pihex: string
-  falaphel: string
+  workTitle: 'Cosa ho costruito prima del pallone',
+  workLead:
+    'Chip, strumenti di misura, prototipi e software. Il filo è sempre lo stesso: elettronica e tecnologia al servizio delle persone.',
+  workTeaser:
+    'Di mestiere progetto chip. Ho costruito anche sistemi di misura, sensori e prototipi finiti su bici da corsa.',
+  workTeaserLink: 'Guarda i lavori',
 
-  // Projects page
-  projectsTitle: string
-  projectsLead: string
-  backHome: string
-  statusWip: string
-  catWeb: string
-  catDeepTech: string
-  catIndustrial: string
-  catVentures: string
-  catWebLead: string
-  catDeepTechLead: string
-  catIndustrialLead: string
-  catVenturesLead: string
-  resources: string
-  readMore: string
-  showLess: string
+  about:
+    'Sono Andrea. Progetto chip analogici, ho un Ph.D. in Microelettronica e non andrò mai nello spazio. Forse però può andarci una mia estensione.',
+  helpTitle: 'Mi dai una mano?',
+  helpLead:
+    'Se hai già lanciato un pallone, conosci un fornitore o hai un campo in pianura padana, scrivimi.',
+  helpButton: 'Scrivimi su LinkedIn',
 
-  // Footer / contact
-  contactKicker: string
-  contactTitle: string
-  contactLead: string
+  notFoundTitle: 'Qui non c’è niente',
+  notFoundLead: 'La pagina che cerchi non esiste o è stata spostata.',
 
-  // Cookie consent banner
-  consentText: string
-  consentAccept: string
-  consentReject: string
+  consentText:
+    'Uso Google Analytics e Microsoft Clarity per capire come viene letto il sito. Nessun dato viene usato per pubblicità.',
+  consentAccept: 'Accetta',
+  consentReject: 'Rifiuta',
 
-  // Meta descriptions. Translated like everything else: an English page whose
-  // <meta description> is Italian is the fastest way to look untranslated in a
-  // search result, which is the only place most people ever see it.
-  seoSiteDesc: string
-  seoHomeDesc: string
-  seoProjectsDesc: string
-  seoBlogDesc: string
+  feedTitle: 'Diario di bordo di Andrea Galliani',
+  seoHomeDesc:
+    'Voglio mandare un pallone oltre i 35.000 metri con una scatola costruita da me, e poi ritrovarla. Il progetto in pubblico, tappa per tappa, di Andrea Galliani.',
+  seoLogbookDesc:
+    'Il diario del pallone stratosferico di Andrea Galliani: a ogni tappa la scelta fatta, i numeri veri e cosa resta da capire.',
+  seoWorkDesc:
+    'I lavori di Andrea Galliani: chip a 28 nanometri, sistemi di misura, sensori, prototipi e software.',
 }
 
-export const messages: Record<Lang, Messages> = {
-  it: {
-    navHome: 'Home',
-    navWork: 'Progetti',
-    navBlog: 'Blog',
-    navContact: 'Contatti',
+export type Messages = typeof it
 
-    role: 'AMS Engineer · Ph.D. in Microelettronica',
-    heroTag: 'Progetto, scrivo codice e costruisco prodotti. Poi lo racconto qui.',
-    heroLead:
-      'Lavoro tra la progettazione di chip analogici e lo sviluppo software. Sul blog documento i miei progetti mentre prendono forma: dall’hardware alla stratosfera, fino al business.',
-    ctaBlog: 'Leggi il blog',
-    ctaWork: 'Guarda i progetti',
+const en: Messages = {
+  brand: 'Andrea Galliani’s balloon',
+  skipToContent: 'Skip to content',
+  navHome: 'Home',
+  navMilestones: 'Milestones',
+  navLogbook: 'Logbook',
+  navWork: 'Work',
+  switchLang: 'Italiano',
 
-    blogKicker: 'Il blog',
-    blogTitle: 'Costruire in pubblico',
-    blogLead:
-      'Scrivo dei miei progetti mentre li costruisco: le scelte, gli errori e i numeri veri.',
-    blogLatest: 'Ultimo articolo',
-    blogAllPosts: 'Tutti gli articoli →',
+  milestonesClosed: (n) =>
+    n === 0 ? 'No milestones closed yet' : n === 1 ? 'One milestone closed' : `${n} milestones closed`,
+  nextStep: 'The next step',
+  nextStepDone: 'Closed when',
+  decisions: 'Decided',
+  intentions: 'What comes after',
+  intentionsLead: 'These are intentions: I review them one step at a time.',
 
-    blogPageLead:
-      'Appunti e articoli dai progetti che sto costruendo: le scelte, gli errori e i numeri veri.',
-    blogEmpty: 'Nessun articolo pubblicato per ora.',
-    backBlog: '← Blog',
-    moreReading: 'Continua a leggere',
-    postNotFound: 'Articolo non trovato',
-    postNotFoundLead: 'L’articolo che cerchi non esiste o è stato spostato.',
+  logbookTitle: 'Logbook',
+  logbookLead:
+    'At every milestone I write down what I chose, the real numbers and what doesn’t add up yet.',
+  logbookLatest: 'From the logbook',
+  logbookAll: 'Read the whole logbook',
+  logbookEmpty: 'The logbook is still empty.',
+  noteChoice: 'Choice',
+  noteNumber: 'Number',
+  noteOpen: 'Open',
+  entryBack: 'Back to the logbook',
+  entryMore: 'Keep reading',
+  entryNotFound: 'Logbook page not found',
+  entryNotFoundLead: 'The page you are looking for does not exist or has moved.',
 
-    workKicker: 'Progetti selezionati',
-    workTitle: 'Cose che ho costruito',
-    workLead: 'Una selezione tra web, hardware e deep tech.',
-    allWork: 'Tutti i progetti →',
-    oxy: 'Dispositivo IoT e app per l’allenamento: dal prototipo ai primi dati sul campo.',
-    tl: 'Crea timeline pronte da esportare in pochi secondi.',
-    dalila: 'Sito portfolio disegnato e sviluppato su misura.',
-    falegnameria: 'Sito vetrina per un’attività di falegnameria artigianale, in cantiere con il cliente.',
-    pihex: 'Chip in CMOS 28nm per gli acceleratori HL-LHC al CERN.',
-    falaphel: 'Front-end analogico in CMOS 28nm per rivelatori a pixel dei futuri collider.',
+  workTitle: 'What I built before the balloon',
+  workLead:
+    'Chips, measurement systems, prototypes and software. The common thread is always the same: electronics and technology at the service of people.',
+  workTeaser:
+    'I design chips for a living. I have also built measurement systems, sensors and prototypes that ended up on racing bikes.',
+  workTeaserLink: 'See the work',
 
-    projectsTitle: 'Tutti i progetti',
-    projectsLead:
-      'L’archivio completo: dal software full-stack ai chip in silicio, dall’IoT industriale ai prototipi sul campo.',
-    backHome: '← Home',
-    statusWip: 'In cantiere',
-    catWeb: 'Full-Stack & Web Design',
-    catDeepTech: 'Deep Tech & Silicio',
-    catIndustrial: 'IoT Industriale & Sicurezza',
-    catVentures: 'Ventures & Prototipazione',
-    catWebLead: 'App live e siti costruiti end-to-end.',
-    catDeepTechLead: 'Design IC, fisica e ricerca accademica.',
-    catIndustrialLead: 'Soluzioni enterprise, affidabilità e safety embedded.',
-    catVenturesLead: 'Imprenditorialità, prodotto e test nel mondo reale.',
-    resources: 'Risorse',
-    readMore: 'Leggi tutto',
-    showLess: 'Riduci',
+  about:
+    'I’m Andrea. I design analog chips, I have a Ph.D. in Microelectronics and I will never go to space. But maybe an extension of me can.',
+  helpTitle: 'Can you help?',
+  helpLead:
+    'If you have launched a balloon before, know a supplier or have a field in the Po Valley, write to me.',
+  helpButton: 'Message me on LinkedIn',
 
-    contactKicker: 'Contatti',
-    contactTitle: 'Parliamone',
-    contactLead:
-      'Mi fa sempre piacere parlare di tecnologia, prodotti e nuove idee. Scrivimi.',
+  notFoundTitle: 'There is nothing here',
+  notFoundLead: 'The page you are looking for does not exist or has moved.',
 
-    consentText:
-      'Uso Google Analytics e Microsoft Clarity per capire come viene letto il sito. Nessun dato viene usato per pubblicità.',
-    consentAccept: 'Accetta',
-    consentReject: 'Rifiuta',
+  consentText:
+    'I use Google Analytics and Microsoft Clarity to understand how the site is read. No data is used for advertising.',
+  consentAccept: 'Accept',
+  consentReject: 'Reject',
 
-    seoSiteDesc:
-      'Portfolio di Andrea Galliani, Ph.D. — AMS Engineer in Bosch Sensortec. Deep tech, progettazione analogica mixed-signal e IoT industriale.',
-    seoHomeDesc:
-      'Andrea Galliani — AMS Engineer e Ph.D. in Microelettronica. Progetto chip analogici e sviluppo software, e documento i miei progetti (HAB, Oxymeter) costruendo in pubblico.',
-    seoProjectsDesc:
-      'Archivio completo dei progetti di Andrea Galliani — web app full-stack, silicio in CMOS 28nm, IoT industriale e prototipi sul campo.',
-    seoBlogDesc:
-      'Articoli e note dal progetto HAB e dallo sviluppo con l’AI come copilota — learn in public.',
-  },
-  en: {
-    navHome: 'Home',
-    navWork: 'Work',
-    navBlog: 'Blog',
-    navContact: 'Contact',
-
-    role: 'AMS Engineer · Ph.D. in Microelectronics',
-    heroTag: 'I design, I write code, I build products. Then I talk about it here.',
-    heroLead:
-      'I work across analog chip design and software development. On the blog I document my projects as they take shape: from hardware to the stratosphere, all the way to business.',
-    ctaBlog: 'Read the blog',
-    ctaWork: 'See the work',
-
-    blogKicker: 'The blog',
-    blogTitle: 'Building in public',
-    blogLead:
-      'I write about my projects while I build them: the choices, the mistakes and the real numbers.',
-    blogLatest: 'Latest post',
-    blogAllPosts: 'All posts →',
-
-    blogPageLead:
-      'Notes and articles from the projects I am building: the choices, the mistakes and the real numbers.',
-    blogEmpty: 'No posts published yet.',
-    backBlog: '← Blog',
-    moreReading: 'Keep reading',
-    postNotFound: 'Post not found',
-    postNotFoundLead: 'The post you are looking for does not exist or has moved.',
-
-    workKicker: 'Selected work',
-    workTitle: 'Things I’ve built',
-    workLead: 'A selection across web, hardware and deep tech.',
-    allWork: 'All projects →',
-    oxy: 'IoT device and training app: from prototype to the first real field data.',
-    tl: 'Build export-ready timelines in seconds.',
-    dalila: 'A portfolio site designed and built from scratch.',
-    falegnameria: 'Showcase site for a craft carpentry workshop, evolving together with the client.',
-    pihex: '28nm CMOS chip for CERN’s HL-LHC accelerators.',
-    falaphel: '28nm CMOS analog front-end for pixel detectors at future colliders.',
-
-    projectsTitle: 'All projects',
-    projectsLead:
-      'The full archive: from full-stack software to silicon chips, from industrial IoT to field prototypes.',
-    backHome: '← Home',
-    statusWip: 'In the works',
-    catWeb: 'Full-Stack & Web Design',
-    catDeepTech: 'Deep Tech & Silicon',
-    catIndustrial: 'Industrial IoT & Safety',
-    catVentures: 'Ventures & Prototyping',
-    catWebLead: 'Live apps and sites built end-to-end.',
-    catDeepTechLead: 'IC design, physics and academic research.',
-    catIndustrialLead: 'Enterprise solutions, reliability and embedded safety.',
-    catVenturesLead: 'Entrepreneurship, product and real-world testing.',
-    resources: 'Resources',
-    readMore: 'Read more',
-    showLess: 'Show less',
-
-    contactKicker: 'Contact',
-    contactTitle: 'Let’s talk',
-    contactLead:
-      'I always enjoy talking about technology, products and new ideas. Get in touch.',
-
-    consentText:
-      'I use Google Analytics and Microsoft Clarity to understand how the site is read. No data is used for advertising.',
-    consentAccept: 'Accept',
-    consentReject: 'Reject',
-
-    seoSiteDesc:
-      'Portfolio of Andrea Galliani, Ph.D. — AMS Engineer at Bosch Sensortec. Deep tech, analog mixed-signal design and industrial IoT.',
-    seoHomeDesc:
-      'Andrea Galliani — AMS Engineer & Ph.D. in Microelectronics. I design analog chips and build software, and I document my projects (HAB, Oxymeter) building in public.',
-    seoProjectsDesc:
-      'Full archive of Andrea Galliani projects — full-stack web apps, 28nm CMOS silicon design, industrial IoT and field prototypes.',
-    seoBlogDesc:
-      'Articles and notes from the HAB project and from building software with AI as a copilot — learn in public.',
-  },
+  feedTitle: 'Andrea Galliani’s logbook',
+  seoHomeDesc:
+    'I want to send a balloon above 35,000 metres carrying a box I built myself, and then find it again. Andrea Galliani’s project, in public, milestone by milestone.',
+  seoLogbookDesc:
+    'The logbook of Andrea Galliani’s stratospheric balloon: at every milestone the choice made, the real numbers and what is still open.',
+  seoWorkDesc:
+    'Andrea Galliani’s work: 28-nanometre chips, measurement systems, sensors, prototypes and software.',
 }
+
+export const messages: Record<Lang, Messages> = { it, en }

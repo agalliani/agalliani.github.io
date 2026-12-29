@@ -16,11 +16,13 @@
     "test:unit:dev": "cypress open --component",
     "build-only": "vite-ssg build",
     "postbuild": "node scripts/generate-sitemap.js && node scripts/generate-feed.js",
+    "check": "node scripts/check-site.js",
     "type-check": "vue-tsc --build",
     "sync-blog": "node scripts/sync-blog-content.js"
   },
   "dependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^21.0.3",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@lucide/vue": "^1.34.0",
     "@microsoft/clarity": "^1.0.2",
     "@unhead/vue": "^2.1.4",

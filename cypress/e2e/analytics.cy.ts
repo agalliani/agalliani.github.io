@@ -71,14 +71,14 @@ describe('analytics', () => {
         expect(views[0].params.page_path).to.eq('/')
       })
 
-      cy.contains('a', 'Blog').first().click()
-      cy.location('pathname').should('eq', '/blog')
+      cy.get('nav a[href="/hab"]').click()
+      cy.location('pathname').should('eq', '/hab')
       cy.window().then((win) => {
         const views = events(win).filter((e) => e.name === 'page_view')
         expect(views).to.have.length(2)
-        expect(views[1].params.page_path).to.eq('/blog')
+        expect(views[1].params.page_path).to.eq('/hab')
         // The nextTick in main.ts is what keeps this from being the home title.
-        expect(String(views[1].params.page_title)).to.contain('Blog')
+        expect(String(views[1].params.page_title)).to.contain('Diario')
       })
     })
   })
@@ -99,42 +99,44 @@ describe('analytics', () => {
       })
     })
 
-    it('tracks an outbound click in Selected work without blocking navigation', () => {
-      // target=_blank would open a tab in the runner; strip it and stop the
-      // navigation — the handler under test runs either way.
-      cy.get('#work a[target="_blank"]').first().invoke('removeAttr', 'target').then(($a) => {
-        cy.wrap($a).invoke('attr', 'href').as('href')
-      })
-      cy.get('#work a').first().click()
+    it('tracks an outbound click on the work page', () => {
+      cy.visit('/lavori')
+      // The handler runs either way; the navigation would leave the runner.
+      cy.get('main article a[target="_blank"]')
+        .first()
+        .then(($a) => $a.on('click', (e) => e.preventDefault()))
+        .click()
       cy.window().then((win) => {
         const ev = events(win).find((e) => e.name === 'outbound_click')
-        expect(ev, 'outbound_click was sent').to.exist
-        expect(ev?.params.context).to.eq('featured_work')
+        expect(ev?.params.context).to.eq('work_page')
       })
     })
 
-    it('tracks the email link as a contact conversion', () => {
-      cy.get('#contact a[href^="mailto:"]').click()
+    it('tracks the help button as a contact conversion', () => {
+      cy.get('#contact a[href*="linkedin.com"]')
+        .then(($a) => $a.on('click', (e) => e.preventDefault()))
+        .click()
       cy.window().then((win) => {
         const ev = events(win).find((e) => e.name === 'contact_click')
-        expect(ev?.params.method).to.eq('email')
+        expect(ev?.params.method).to.eq('linkedin')
       })
     })
 
-    it('tracks a hero CTA', () => {
-      cy.get('#hero a, header + section a').first().click({ force: true })
+    it('tracks the main action of the home page and lands on the mission status', () => {
+      cy.get('header a[href$="#milestones"]').last().click()
+      cy.location('hash').should('eq', '#milestones')
       cy.window().then((win) => {
         expect(events(win).some((e) => e.name === 'cta_click')).to.be.true
       })
     })
   })
 
-  describe('blog engagement', () => {
+  describe('logbook engagement', () => {
     it('fires each scroll_depth threshold once, then read_complete', () => {
-      cy.visit('/blog', {
+      cy.visit('/hab', {
         onBeforeLoad: (win) => win.localStorage.setItem('ag-consent', 'granted'),
       })
-      cy.get('main a').first().click()
+      cy.get('main article a').first().click()
       cy.get('.post-body').should('exist')
 
       cy.scrollTo('bottom', { duration: 400 })
@@ -152,10 +154,10 @@ describe('analytics', () => {
     })
 
     it('tracks outbound links inside the post body', () => {
-      cy.visit('/blog', {
+      cy.visit('/hab', {
         onBeforeLoad: (win) => win.localStorage.setItem('ag-consent', 'granted'),
       })
-      cy.get('main a').first().click()
+      cy.get('main article a').first().click()
 
       cy.get('.post-body').then(($body) => {
         const external = $body.find('a').filter((_, a) => a.hostname !== window.location.hostname)

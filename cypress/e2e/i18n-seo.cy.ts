@@ -7,13 +7,13 @@ const SITE = 'https://andreagalliani.com'
 
 const pairs = [
   { it: '/', en: '/en' },
-  { it: '/projects', en: '/en/projects' },
-  { it: '/blog', en: '/en/blog' },
+  { it: '/lavori', en: '/en/work' },
+  { it: '/hab', en: '/en/hab' },
   {
     // Localized slugs: the English URL is a real English slug, not the
     // Italian one wearing an /en prefix — see LocalizedBlogPost.langPaths.
-    it: '/blog/mandare-un-pezzo-di-me-in-stratosfera',
-    en: '/en/blog/send-a-piece-of-myself-to-the-stratosphere',
+    it: '/hab/mandare-un-pezzo-di-me-in-stratosfera',
+    en: '/en/hab/send-a-piece-of-myself-to-the-stratosphere',
   },
 ]
 
@@ -44,33 +44,33 @@ describe('prerendered language trees', () => {
   })
 
   it('translates the post body, not just the chrome', () => {
-    cy.request('/en/blog/send-a-piece-of-myself-to-the-stratosphere')
+    cy.request('/en/hab/send-a-piece-of-myself-to-the-stratosphere')
       .its('body')
       .should('contain', 'In third grade I wrote')
-    cy.request('/blog/mandare-un-pezzo-di-me-in-stratosfera')
+    cy.request('/hab/mandare-un-pezzo-di-me-in-stratosfera')
       .its('body')
       .should('contain', 'In terza elementare')
   })
 
   it('keeps navigation inside the language tree', () => {
     cy.visit('/en')
-    cy.get('nav a[href="/en/blog"]').click()
-    cy.location('pathname').should('eq', '/en/blog')
+    cy.get('nav a[href="/en/hab"]').click()
+    cy.location('pathname').should('eq', '/en/hab')
     cy.contains('a', 'I want to send a piece of myself to the stratosphere').click()
-    cy.location('pathname').should('eq', '/en/blog/send-a-piece-of-myself-to-the-stratosphere')
+    cy.location('pathname').should('eq', '/en/hab/send-a-piece-of-myself-to-the-stratosphere')
   })
 
   // The regression this guards: the header's language switch used to build the
   // other tree's URL by swapping the /en prefix on the current path. That is
   // right for every page except a post with a localized slug, where it pointed
   // at /en/<italian-slug> (prerendered for no post) and, coming back, at
-  // /blog/<english-slug> — a URL that matches nothing and 404s. The switch must
+  // /hab/<english-slug> — a URL that matches nothing and 404s. The switch must
   // read the post's real URL per language (langPaths), so assert the href in
   // the *prerendered* HTML: that is the link a crawler follows to discover the
   // English post at all.
   it('links a post to its counterpart in the other language, localized slug and all', () => {
     pairs
-      .filter(({ it: itPath }) => itPath.startsWith('/blog/'))
+      .filter(({ it: itPath }) => itPath.startsWith('/hab/'))
       .forEach(({ it: itPath, en: enPath }) => {
         cy.request(itPath).its('body').should('contain', `href="${enPath}"`)
         cy.request(enPath).its('body').should('contain', `href="${itPath}"`)
@@ -78,23 +78,29 @@ describe('prerendered language trees', () => {
   })
 
   it('follows the language switch from an Italian post to the English one', () => {
-    cy.visit('/blog/mandare-un-pezzo-di-me-in-stratosfera')
-    cy.get('nav a[aria-label="Switch language to English"]').click()
-    cy.location('pathname').should('eq', '/en/blog/send-a-piece-of-myself-to-the-stratosphere')
-    cy.get('nav a[aria-label="Switch language to Italian"]').click()
-    cy.location('pathname').should('eq', '/blog/mandare-un-pezzo-di-me-in-stratosfera')
+    cy.visit('/hab/mandare-un-pezzo-di-me-in-stratosfera')
+    cy.get('nav a[hreflang="en"]').click()
+    cy.location('pathname').should('eq', '/en/hab/send-a-piece-of-myself-to-the-stratosphere')
+    cy.get('nav a[hreflang="it"]').click()
+    cy.location('pathname').should('eq', '/hab/mandare-un-pezzo-di-me-in-stratosfera')
   })
 
-  // Note: the 301 from the old pre-localization English URL to the new slug
-  // is a vercel.json `redirects` rule — Vercel-only routing that `vite
-  // preview` doesn't emulate, so it can't be asserted by this local Cypress
-  // suite. Verify manually against the production deployment instead:
-  //   curl -sI https://andreagalliani.com/en/blog/mandare-un-pezzo-di-me-in-stratosfera
+  // The 301s live in vercel.json, which `vite preview` doesn't emulate: `npm run
+  // check` verifies they are all listed. This covers the router's own fallback,
+  // for returning visitors whose service worker opens an old address offline.
+  it('sends old addresses to the new ones', () => {
+    cy.visit('/blog')
+    cy.location('pathname').should('eq', '/hab')
+    cy.visit('/en/projects')
+    cy.location('pathname').should('eq', '/en/work')
+    cy.visit('/blog/mandare-un-pezzo-di-me-in-stratosfera')
+    cy.location('pathname').should('eq', '/hab/mandare-un-pezzo-di-me-in-stratosfera')
+  })
 
   it('lists both languages in the sitemap', () => {
     cy.request('/sitemap.xml').its('body').then((xml: string) => {
-      expect(xml).to.contain(`<loc>${SITE}/en/blog</loc>`)
-      expect(xml).to.contain(`<loc>${SITE}/blog</loc>`)
+      expect(xml).to.contain(`<loc>${SITE}/en/hab</loc>`)
+      expect(xml).to.contain(`<loc>${SITE}/hab</loc>`)
       expect(xml).to.contain('xmlns:xhtml')
     })
   })

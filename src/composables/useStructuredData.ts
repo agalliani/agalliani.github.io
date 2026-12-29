@@ -1,5 +1,7 @@
 import type { Lang } from '../i18n/messages'
-import { SITE_URL, absoluteUrl, localizePath } from '../i18n/routing'
+import { PROFILES } from '../site/links'
+import { messages } from '../i18n/messages'
+import { SITE_URL, absoluteUrl, pagePath, type PageId } from '../i18n/routing'
 import type { LocalizedBlogPost } from './useBlogPosts'
 
 // schema.org JSON-LD, the machine-readable half of every page.
@@ -7,7 +9,7 @@ import type { LocalizedBlogPost } from './useBlogPosts'
 // The meta tags in useSeo tell Google which URL a page is and what language it
 // speaks; these graphs tell it *what the page is about* — that a post is an
 // article with an author and a date, that the author is a person with a
-// LinkedIn profile, that a post sits under /blog which sits under the home
+// LinkedIn profile, that a post sits under the logbook which sits under the home
 // page. That is what makes a result eligible for the article/breadcrumb
 // treatment in Search instead of a bare blue link.
 //
@@ -37,7 +39,7 @@ function person(lang: Lang): Node {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: 'Andrea Galliani',
-    url: absoluteUrl(localizePath('/', lang)),
+    url: absoluteUrl(pagePath('home', lang)),
     image: DEFAULT_IMAGE,
     // Untranslated on purpose: it is the job title as it reads on LinkedIn,
     // and sameAs only pays off when the two descriptions match.
@@ -53,11 +55,7 @@ function person(lang: Lang): Node {
     // sameAs is how a knowledge-graph entity gets tied to the profiles that
     // already describe it elsewhere — the strongest signal that the "Andrea
     // Galliani" of this site is a specific real person.
-    sameAs: [
-      'https://www.linkedin.com/in/andreagalliani',
-      'https://github.com/agalliani',
-      'https://scholar.google.com/citations?user=mReBtJQAAAAJ',
-    ],
+    sameAs: [PROFILES.linkedin, PROFILES.github, PROFILES.scholar],
   }
 }
 
@@ -65,7 +63,7 @@ function website(lang: Lang): Node {
   return {
     '@type': 'WebSite',
     '@id': SITE_ID,
-    url: absoluteUrl(localizePath('/', lang)),
+    url: absoluteUrl(pagePath('home', lang)),
     name: 'Andrea Galliani',
     inLanguage: IN_LANGUAGE[lang],
     publisher: { '@id': PERSON_ID },
@@ -99,7 +97,7 @@ function graph(lang: Lang, ...nodes: Node[]): Node {
 
 /** Home page: the person and the site are the whole story. */
 export function homeSchema(lang: Lang, description: string): Node {
-  const url = absoluteUrl(localizePath('/', lang))
+  const url = absoluteUrl(pagePath('home', lang))
   return graph(lang, {
     '@type': 'ProfilePage',
     url,
@@ -111,27 +109,22 @@ export function homeSchema(lang: Lang, description: string): Node {
   })
 }
 
-/** A plain content page (/projects) — described, but not an article. */
+/** A plain content page (the work page): described, but not an article. */
 export function pageSchema(
   lang: Lang,
-  path: string,
+  page: PageId,
   name: string,
   description: string,
-  trail: { name: string; path: string }[],
 ): Node {
-  return graph(
-    lang,
-    {
-      '@type': 'WebPage',
-      url: absoluteUrl(localizePath(path, lang)),
-      name,
-      description,
-      inLanguage: IN_LANGUAGE[lang],
-      isPartOf: { '@id': SITE_ID },
-      about: { '@id': PERSON_ID },
-    },
-    breadcrumb(trail),
-  )
+  return graph(lang, {
+    '@type': 'WebPage',
+    url: absoluteUrl(pagePath(page, lang)),
+    name,
+    description,
+    inLanguage: IN_LANGUAGE[lang],
+    isPartOf: { '@id': SITE_ID },
+    about: { '@id': PERSON_ID },
+  })
 }
 
 /**
@@ -143,35 +136,25 @@ export function blogListSchema(
   lang: Lang,
   description: string,
   posts: LocalizedBlogPost[],
-  trail: { name: string; path: string }[],
 ): Node {
-  return graph(
-    lang,
-    {
-      '@type': 'Blog',
-      '@id': `${SITE_URL}/#blog`,
-      url: absoluteUrl(localizePath('/blog', lang)),
-      name: 'Blog | Andrea Galliani',
-      description,
-      inLanguage: IN_LANGUAGE[lang],
-      isPartOf: { '@id': SITE_ID },
+  return graph(lang, {
+    '@type': 'Blog',
+    '@id': `${SITE_URL}/#blog`,
+    url: absoluteUrl(pagePath('logbook', lang)),
+    name: messages[lang].feedTitle,
+    description,
+    inLanguage: IN_LANGUAGE[lang],
+    isPartOf: { '@id': SITE_ID },
+    author: { '@id': PERSON_ID },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      '@id': `${absoluteUrl(p.path)}#article`,
+      headline: p.title,
+      url: absoluteUrl(p.path),
+      datePublished: p.date ?? undefined,
       author: { '@id': PERSON_ID },
-      blogPost: posts.map((p) => ({
-        '@type': 'BlogPosting',
-        '@id': `${absoluteUrl(postPath(p, lang))}#article`,
-        headline: p.title,
-        url: absoluteUrl(postPath(p, lang)),
-        datePublished: p.date ?? undefined,
-        author: { '@id': PERSON_ID },
-      })),
-    },
-    breadcrumb(trail),
-  )
-}
-
-/** The post's URL in the language being rendered (never guessed from a slug). */
-function postPath(post: LocalizedBlogPost, lang: Lang): string {
-  return post.langPaths[lang] ?? post.langPaths.it ?? `/blog/${post.slug}`
+    })),
+  })
 }
 
 /**
@@ -184,7 +167,7 @@ export function blogPostSchema(
   post: LocalizedBlogPost,
   trail: { name: string; path: string }[],
 ): Node {
-  const url = absoluteUrl(postPath(post, lang))
+  const url = absoluteUrl(post.path)
   const image = post.image ? `${SITE_URL}${post.image}` : DEFAULT_IMAGE
   return graph(
     lang,
@@ -205,7 +188,7 @@ export function blogPostSchema(
       author: { '@id': PERSON_ID },
       publisher: { '@id': PERSON_ID },
       keywords: post.tags.join(', '),
-      articleSection: 'Blog',
+      articleSection: messages[lang].navLogbook,
     },
     breadcrumb(trail),
   )

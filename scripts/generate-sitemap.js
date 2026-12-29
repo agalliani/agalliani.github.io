@@ -21,33 +21,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { DEFAULT_LANG, DIST, PAGES, SITE_URL, entryPaths, readPosts, requireDist } from './lib/site.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(__dirname, '../dist');
-
-const SITE_URL = (process.env.SITE_URL || 'https://andreagalliani.com').replace(/\/+$/, '');
 const TODAY = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-
-// Single source of truth for indexable page routes.
-// Keep this in sync with src/router/index.ts — the catch-all 404 route is
-// intentionally excluded. The /blog section is added dynamically below from the
-// synced post JSON, so it stays in sync with what actually got published.
-// Paths are language-neutral: each one is emitted once per language below.
-const PAGES = ['/', '/projects', '/blog'];
 
 // Static, directly-indexable assets that live outside the router (not "pages").
 const ASSETS = ['/scientific_academic_cv_eng.pdf'];
-
-// Mirrors src/i18n/routing.ts. Duplicated rather than imported because this
-// script is plain Node and that module is TypeScript — if the URL layout ever
-// changes, both have to move.
-const LANGS = ['it', 'en'];
-const DEFAULT_LANG = 'it';
-const localizePath = (p, lang) =>
-  lang === DEFAULT_LANG ? p : p === '/' ? '/en' : `/en${p}`;
-
-const blogDir = path.resolve(__dirname, '../src/content/blog');
 
 /**
  * Wraps a URL entry with <loc> and <lastmod> — Google ignores
@@ -76,69 +55,37 @@ function imageEntries(html) {
 }
 
 /**
- * One <url> per language, each carrying the full reciprocal hreflang set —
- * Google only honours the annotations when every version points at every other
- * one, itself included.
+ * One <url> per language the page is published in, each carrying the full
+ * reciprocal hreflang set: Google only honours the annotations when every
+ * version points at every other one, itself included. An untranslated post has
+ * a single language, so it gets a single entry and no alternates.
  */
-function localizedEntries(page, lastmod = TODAY) {
-  const alternates = [...LANGS, 'x-default']
-    .map((l) => {
-      const href = `${SITE_URL}${localizePath(page, l === 'x-default' ? DEFAULT_LANG : l)}`;
-      return `    <xhtml:link rel="alternate" hreflang="${l}" href="${href}"/>\n`;
-    })
-    .join('');
-  return LANGS.map((l) => urlEntry(`${SITE_URL}${localizePath(page, l)}`, lastmod, alternates));
+function localizedEntries(paths, lastmod = TODAY, images = {}) {
+  const langs = Object.keys(paths);
+  const link = (hreflang, p) =>
+    `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${SITE_URL}${p}"/>\n`;
+  const alternates =
+    langs.length > 1
+      ? langs.map((l) => link(l, paths[l])).join('') + link('x-default', paths[DEFAULT_LANG])
+      : '';
+  return langs.map((l) => urlEntry(`${SITE_URL}${paths[l]}`, lastmod, alternates + (images[l] ?? '')));
 }
 
 /**
- * Every synced blog post, with its own date and its per-language slug. Unlike
- * the static PAGES, a post's English URL doesn't share the Italian slug —
- * `en.slug` may be a real localized slug — so it can't go through
- * `localizedEntries`, which assumes one shared path prefixed per language.
+ * <lastmod> is the last time the post changed: its revision date, or its
+ * publication date. Never TODAY: a date that moves on every build is noise a
+ * crawler learns to ignore.
  */
-function blogPages() {
-  if (!fs.existsSync(blogDir)) return [];
-  return fs
-    .readdirSync(blogDir)
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(fs.readFileSync(path.join(blogDir, f), 'utf8')))
-    .map((post) => ({
-      itSlug: post.slug,
-      enSlug: post.en ? post.en.slug || post.slug : null,
-      // The last time this URL's content actually changed: the revision date
-      // when there is one, the publication date otherwise. Never TODAY for a
-      // post that exists — a <lastmod> that moves on every build is noise a
-      // crawler learns to ignore.
-      lastmod: post.updated || post.date || TODAY,
-      translated: Boolean(post.en),
-      itImages: imageEntries(post.html),
-      enImages: post.en ? imageEntries(post.en.html) : '',
-    }));
-}
-
-/** One <url> per published language of a post, with reciprocal hreflang between its (possibly different) slugs. */
-function blogEntries({ itSlug, enSlug, lastmod, translated, itImages, enImages }) {
-  const itUrl = `${SITE_URL}/blog/${itSlug}`;
-  // An untranslated post has no English version worth listing: /en/<slug>
-  // resolves, but it renders the Italian text and canonicalises back to it.
-  if (!translated) return [urlEntry(itUrl, lastmod, itImages)];
-
-  const enUrl = `${SITE_URL}${localizePath('/blog', 'en')}/${enSlug}`;
-  const alternates = [
-    `    <xhtml:link rel="alternate" hreflang="it" href="${itUrl}"/>\n`,
-    `    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}"/>\n`,
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${itUrl}"/>\n`,
-  ].join('');
-  return [
-    urlEntry(itUrl, lastmod, alternates + itImages),
-    urlEntry(enUrl, lastmod, alternates + enImages),
-  ];
-}
+const postEntries = (post) =>
+  localizedEntries(entryPaths(post), post.updated || post.date || TODAY, {
+    it: imageEntries(post.html),
+    en: post.en ? imageEntries(post.en.html) : '',
+  });
 
 function generateSitemap() {
   const urls = [
-    ...PAGES.flatMap((p) => localizedEntries(p)),
-    ...blogPages().flatMap(blogEntries),
+    ...PAGES.flatMap((paths) => localizedEntries(paths)),
+    ...readPosts().flatMap(postEntries),
     ...ASSETS.map((p) => urlEntry(`${SITE_URL}${p}`)),
   ];
 
@@ -149,7 +96,7 @@ function generateSitemap() {
     '</urlset>',
   ].join('\n');
 
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf8');
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml, 'utf8');
   console.log(`✅ sitemap.xml generated (${urls.length} URLs) → ${SITE_URL}`);
 }
 
@@ -184,14 +131,10 @@ Disallow: /
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
-  fs.writeFileSync(path.join(distDir, 'robots.txt'), content, 'utf8');
+  fs.writeFileSync(path.join(DIST, 'robots.txt'), content, 'utf8');
   console.log('✅ robots.txt generated');
 }
 
-if (!fs.existsSync(distDir)) {
-  console.error('❌ dist/ not found — run `vite build` first.');
-  process.exit(1);
-}
-
+requireDist();
 generateSitemap();
 generateRobots();
