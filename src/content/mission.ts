@@ -34,7 +34,7 @@ export const now: Record<'title' | 'text', Localized> = {
 export const later: Localized[] = [
   { it: 'Costruire la scatola completa', en: 'Build the complete box' },
   {
-    it: 'Fare domanda all’ENAC, fare l’assicurazione e trovare un terreno da cui lanciare',
+    it: 'Fare domanda all’ENAC, assicurare il volo e trovare un terreno da cui lanciare',
     en: 'Apply to ENAC (the Italian aviation authority), get insured and find a field to launch from',
   },
   { it: 'Fare un primo volo con un pallone da 600 grammi', en: 'Make a first flight with a 600-gram balloon' },
