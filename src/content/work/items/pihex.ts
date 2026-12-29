@@ -1,3 +1,4 @@
+import photo from '@/assets/images/work/pihex.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -14,4 +15,8 @@ export default {
       label: { it: 'Il progetto (PDF)', en: 'The project (PDF)' },
     },
   ],
+  photo: {
+    src: photo,
+    alt: { it: 'Chip PiHEX al microscopio', en: 'PiHEX chips under the microscope' },
+  },
 } satisfies WorkItem

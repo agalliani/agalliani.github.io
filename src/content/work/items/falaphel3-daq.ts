@@ -1,3 +1,4 @@
+import photo from '@/assets/images/work/falaphel3-daq.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -14,4 +15,8 @@ export default {
       label: { it: 'Il codice', en: 'The code' },
     },
   ],
+  photo: {
+    src: photo,
+    alt: { it: 'Il chip sulla scheda di test, collegata agli strumenti', en: 'The chip on its test board, wired to the instruments' },
+  },
 } satisfies WorkItem

@@ -28,11 +28,8 @@ const { tr } = useI18n()
         <rect x="1027" y="266" width="28" height="22" />
       </g>
     </svg>
-    <ol class="mt-7 flex list-none flex-wrap gap-x-8 gap-y-7 p-0">
-      <li v-for="step in flight.steps" :key="step.title.en" class="min-w-0 flex-[1_1_220px]">
-        <h3 class="text-[22px] font-bold">{{ tr(step.title) }}</h3>
-        <p class="mt-1.5 text-[18px] leading-[1.5]">{{ tr(step.text) }}</p>
-      </li>
+    <ol class="mt-6 grid list-none grid-cols-2 gap-x-6 gap-y-4 p-0 text-[18px] font-semibold leading-[1.4] md:grid-cols-4">
+      <li v-for="step in flight.steps" :key="step.en">{{ tr(step) }}</li>
     </ol>
   </PageSection>
 </template>

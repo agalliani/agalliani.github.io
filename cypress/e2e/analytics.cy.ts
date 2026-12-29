@@ -122,9 +122,9 @@ describe('analytics', () => {
       })
     })
 
-    it('tracks the main action of the home page and lands on the mission status', () => {
-      cy.get('header a[href$="#milestones"]').last().click()
-      cy.location('hash').should('eq', '#milestones')
+    it('tracks the main action of the home page and opens the logbook', () => {
+      cy.get('header a[href="/hab"]').last().click()
+      cy.location('pathname').should('eq', '/hab')
       cy.window().then((win) => {
         expect(events(win).some((e) => e.name === 'cta_click')).to.be.true
       })

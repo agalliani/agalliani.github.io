@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '../composables/useI18n'
 import { useConsent, initConsentFromStorage } from '../composables/useConsent'
@@ -17,11 +17,23 @@ onMounted(() => {
   initConsentFromStorage()
   mounted.value = true
 })
+
+// While the bar is up it covers the bottom of the page. The scroll padding keeps
+// a link reached with Tab from ending up underneath it, and the body padding
+// does the same for the footer, where there is nothing left to scroll.
+const bar = ref<HTMLElement | null>(null)
+const reserve = (height: number) => {
+  document.documentElement.style.scrollPaddingBottom = height ? `${height + 16}px` : ''
+  document.body.style.paddingBottom = height ? `${height}px` : ''
+}
+watch(bar, (el) => reserve(el?.offsetHeight ?? 0), { flush: 'post' })
+onBeforeUnmount(() => reserve(0))
 </script>
 
 <template>
   <div
     v-if="mounted && consent === null"
+    ref="bar"
     class="fixed inset-x-0 bottom-0 z-50 border-t border-night-line bg-night px-[clamp(24px,5vw,48px)] py-4 font-ui"
     role="region"
     aria-label="Cookie consent"

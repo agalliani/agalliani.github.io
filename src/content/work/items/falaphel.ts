@@ -1,3 +1,4 @@
+import photo from '@/assets/images/work/falaphel.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -14,4 +15,8 @@ export default {
       label: { it: 'L’articolo', en: 'The paper' },
     },
   ],
+  photo: {
+    src: photo,
+    alt: { it: 'Il chip Falaphel al microscopio', en: 'The Falaphel chip under the microscope' },
+  },
 } satisfies WorkItem

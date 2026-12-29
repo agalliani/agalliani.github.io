@@ -11,18 +11,16 @@ import { track } from '@/composables/useAnalytics'
 const { t, to, lang, other } = useI18n()
 const route = useRoute()
 
-const onHome = computed(() => route.meta.page === 'home')
 const links = computed(() => [
-  onHome.value
-    ? { label: t.value.navMilestones, to: '#milestones' }
-    : { label: t.value.navHome, to: to('home') },
   { label: t.value.navLogbook, to: to('logbook') },
   { label: t.value.navWork, to: to('work') },
+  // The footer is on every page, so this never leaves the current one.
+  { label: t.value.navContact, to: '#contact' },
 ])
 
 /** Highlights the section too: a logbook entry keeps "Logbook" marked. */
 const isCurrent = (path: string) =>
-  path !== to('home') && (route.path === path || route.path.startsWith(`${path}/`))
+  !path.startsWith('#') && (route.path === path || route.path.startsWith(`${path}/`))
 
 // The language switch is a link to the same page in the other tree, not a state
 // toggle: the URL carries the language, and a real <a href> lets crawlers reach
@@ -39,8 +37,8 @@ const onNav = (target: string) => track('nav_click', { target, location: 'header
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-x-8 text-[17px] font-semibold">
-    <RouterLink :to="to('home')" class="py-[11px] no-underline" @click="onNav('brand')">{{ t.brand }}</RouterLink>
-    <nav class="flex flex-wrap gap-x-6" :aria-label="lang === 'it' ? 'Principale' : 'Main'">
+    <RouterLink :to="to('home')" class="py-[11px] text-[19px] font-bold no-underline" @click="onNav('brand')">{{ t.brand }}</RouterLink>
+    <nav class="flex flex-wrap gap-x-5" :aria-label="lang === 'it' ? 'Principale' : 'Main'">
       <RouterLink
         v-for="l in links"
         :key="l.to"

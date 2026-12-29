@@ -22,7 +22,7 @@ export const createApp = ViteSSG(
     // Always land at the top of the new page on navigation (Vue Router keeps
     // the previous scroll offset by default, which otherwise drops visitors
     // mid-page when they navigated from further down the home page).
-    // A hash target (/#milestones) wins over that.
+    // A hash target (/#contact) wins over that.
     scrollBehavior(to, _from, savedPosition) {
       if (to.hash) return { el: to.hash, behavior: 'smooth' }
       return savedPosition ?? { top: 0 }

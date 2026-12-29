@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageSection from './PageSection.vue'
 import SectionTitle from './SectionTitle.vue'
+import portrait from '@/assets/propic.webp'
 import ActionLink from './ActionLink.vue'
 import { PROFILES } from '@/site/links'
 import { useI18n } from '@/composables/useI18n'
@@ -17,10 +18,18 @@ const profiles = [
 
 <template>
   <PageSection id="contact" as="footer" tone="soil">
-    <div class="flex flex-wrap gap-x-16 gap-y-12">
-      <div class="min-w-0 flex-[1_1_520px]">
-        <p class="max-w-[40ch] text-[clamp(22px,2.6vw,30px)] font-medium leading-[1.35]">{{ t.about }}</p>
-        <div class="mt-[18px] flex flex-wrap gap-x-7 text-[18px] font-semibold">
+    <div class="flex flex-wrap items-start gap-x-12 gap-y-8">
+      <img :src="portrait" alt="Andrea Galliani" width="574" height="574" loading="lazy" class="size-[180px] object-cover" />
+      <div class="min-w-0 flex-[1_1_420px]">
+        <SectionTitle>{{ t.contactTitle }}</SectionTitle>
+        <p class="mb-6 mt-3 max-w-[56ch] text-[18px] leading-[1.55]">{{ t.contactLead }}</p>
+        <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-[18px] font-semibold">
+          <ActionLink
+            :to="PROFILES.linkedin"
+            :label="t.contactButton"
+            context="footer_help"
+            @click="track('contact_click', { method: 'linkedin' })"
+          />
           <a
             v-for="p in profiles"
             :key="p.label"
@@ -33,16 +42,6 @@ const profiles = [
             {{ p.label }}
           </a>
         </div>
-      </div>
-      <div class="min-w-0 flex-[1_1_340px]">
-        <SectionTitle>{{ t.helpTitle }}</SectionTitle>
-        <p class="mb-6 mt-3 text-[18px] leading-[1.55]">{{ t.helpLead }}</p>
-        <ActionLink
-          :to="PROFILES.linkedin"
-          :label="t.helpButton"
-          context="footer_help"
-          @click="track('contact_click', { method: 'linkedin' })"
-        />
       </div>
     </div>
   </PageSection>
