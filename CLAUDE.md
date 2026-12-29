@@ -33,10 +33,11 @@ Content, addresses and components are separate. Most changes touch **one content
 
 | To change… | Edit | Notes |
 |---|---|---|
-| the balloon mission: next step, milestones closed, decisions, intentions, altitudes | `src/content/mission.ts` | The only file with mission facts. They are owned by `stato-missione.md` in the `hab` project and copied by hand; no automatic sync. |
+| the balloon mission: opening, what is being built now, what comes after, flight captions | `src/content/mission.ts` | The only file with mission facts. They are owned by `stato-missione.md` in the `hab` project and copied by hand; no automatic sync. |
 | a piece of past work | a new file in `src/content/work/items/` | Picked up automatically. See the example below. |
 | a section of the work page | `src/content/work/groups.ts` | Order of the array = order on the page. |
-| the choice / number / open lines of a logbook entry | `src/content/logbook-notes.ts` | Keyed by Italian slug. Without a note the entry shows its excerpt. |
+| the "still open" line of a logbook entry | `src/content/logbook-notes.ts` | Keyed by Italian slug, optional. |
+| the pieces of work shown on the home page | `src/content/work/home.ts` | Ids of items that have `media`; the first is shown large; a wrong one fails the build. |
 | a logbook entry | the `hab` repo, then `npm run sync-blog` | Never edit `src/content/blog/*.json` by hand. |
 | menu labels, headings, meta descriptions | `src/i18n/messages.ts` | |
 | a page address, or an old address to redirect | `src/site/pages.json` | Then mirror `moved` in `vercel.json`; `npm run check` fails if they differ. |
@@ -59,13 +60,16 @@ export default {
 } satisfies WorkItem
 ```
 
+Optional `media: [{ src, width, height, alt }]`: WebP files at most 900 px wide in `src/assets/images/work/`, imported at the top of the file (see `items/falaphel.ts`; `items/xray-irradiation.ts` for a silent MP4 with a still). The originals stay in `src/assets/images/<area>/`. No faces of people who haven't agreed to be on the site.
+
 The previous site had more projects, with longer descriptions and galleries: `git show 9805bf4:src/data/projects.ts`. Their pictures are still in `src/assets/images/`. Check the facts with Andrea before reusing a description.
 
 **Add a page**: an entry in `src/site/pages.json`, a view in `src/views/` built from `<PageLayout>` and `<PageSection tone="…">`, its line in `views` in `src/router/index.ts` (the type-check asks for it). Prerendering, sitemap, hreflang and language switch follow.
 
 ### Content rules
 - Every text is `{ it, en }`; a missing language fails the type-check.
-- Mission: publish a figure only if it is in `stato-missione.md` or in a published entry. No launch dates, intentions worded as intentions. A decision is not a closed milestone.
+- Mission: publish a figure only if it is in `stato-missione.md` or in a published entry. No launch dates, intentions worded as intentions.
+- Write the way Andrea does in the logbook entries: first person, everyday words, connected sentences that give the reason ("quindi", "perché", "però", "ma forse"), doubts said openly. Few texts, but each one a natural sentence: strings of clipped three-word sentences read as machine-made just as much as wordy ones. One fact is told once per page. No aphorisms, no poetic headings, no closing punchlines, no label-plus-sentence grids. Never invent an experience or an opinion for Andrea. Prefer a real photo or a date to an adjective.
 - The Bosch Sensortec competition was won **by a team**.
 - The site shows work; it does not offer services.
 
@@ -121,7 +125,7 @@ Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of 
 - Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ## Notes
-- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
+- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. The footer tells visitors about it (`visitsNote` in `messages.ts`): keep the two in step. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
 - Pinia is installed and registered but currently unused (no stores).
 - PWA is enabled via `vite-plugin-pwa` (autoUpdate, offline caching of fonts/assets) — config in `vite.config.ts`.
 - The `@` alias resolves to `src/`.

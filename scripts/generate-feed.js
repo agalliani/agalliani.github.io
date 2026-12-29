@@ -28,15 +28,15 @@ const AUTHOR = 'Andrea Galliani';
 const FEEDS = {
   it: {
     path: '/rss.xml',
-    title: 'Diario di bordo di Andrea Galliani',
+    title: 'Diario del pallone stratosferico | Andrea Galliani',
     description:
-      'Il diario del pallone stratosferico: a ogni tappa la scelta fatta, i numeri veri e cosa resta da capire.',
+      'Gli articoli di Andrea Galliani sul pallone stratosferico.',
   },
   en: {
     path: '/en/rss.xml',
-    title: 'Andrea Galliani’s logbook',
+    title: 'Stratospheric balloon logbook | Andrea Galliani',
     description:
-      'The logbook of a stratospheric balloon: at every milestone the choice made, the real numbers and what is still open.',
+      'Andrea Galliani’s articles about the stratospheric balloon.',
   },
 };
 

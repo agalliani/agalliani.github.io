@@ -5,8 +5,8 @@ export default {
   order: 10,
   title: { it: 'Oxymeter', en: 'Oxymeter' },
   text: {
-    it: 'Nato come prototipo indossabile, dopo diversi cambi di rotta sta diventando un esperimento web sull’ossigeno in alta quota.',
-    en: 'It began as a wearable prototype and, after several pivots, is becoming a web experiment about oxygen at altitude.',
+    it: 'È nato come prototipo indossabile e ora, dopo diversi cambi di rotta, sta diventando un esperimento web sull’ossigeno in alta quota.',
+    en: 'It started as a wearable prototype and now, after several changes of direction, it’s becoming a web experiment about oxygen at altitude.',
   },
   links: [
     {

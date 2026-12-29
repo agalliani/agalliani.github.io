@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { workByGroup } from '@/content/work'
 import { useI18n } from '@/composables/useI18n'
+import WorkMediaRow from './WorkMediaRow.vue'
 
 defineProps<{ group: (typeof workByGroup)[number] }>()
 const { tr } = useI18n()
@@ -20,10 +21,10 @@ const { tr } = useI18n()
         :id="item.id"
         :data-work="item.id"
         :key="item.id"
-        class="flex flex-wrap gap-x-8 gap-y-1 border-t border-rule pb-[18px] pt-4"
+        class="border-t border-rule pb-7 pt-4"
       >
-        <h3 class="flex-[0_0_230px] text-[21px] font-bold leading-[1.25]">{{ tr(item.title) }}</h3>
-        <p class="min-w-0 flex-[1_1_280px] text-[18px] leading-[1.5]">
+        <h3 class="text-[21px] font-bold leading-[1.25]">{{ tr(item.title) }}</h3>
+        <p class="mt-1 max-w-[62ch] text-[18px] leading-[1.5]">
           {{ tr(item.text) }}
           <template v-for="link in item.links" :key="link.url">
             <a
@@ -35,6 +36,7 @@ const { tr } = useI18n()
             >{{ ' ' }}
           </template>
         </p>
+        <WorkMediaRow v-if="item.media" :media="item.media" />
       </article>
     </div>
   </section>

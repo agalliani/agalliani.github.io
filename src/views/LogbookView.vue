@@ -13,10 +13,10 @@ const { t, lang } = useI18n()
 const entries = usePosts()
 
 useHead(() => ({
-  title: t.value.logbookTitle,
+  title: t.value.feedTitle,
   meta: [
     { name: 'description', content: t.value.seoLogbookDesc },
-    ...seoSocial({ title: t.value.logbookTitle, description: t.value.seoLogbookDesc }),
+    ...seoSocial({ title: t.value.feedTitle, description: t.value.seoLogbookDesc }),
     ...seoOpenGraph(pagePaths('logbook'), lang.value),
   ],
   link: seoLinks(pagePaths('logbook'), lang.value),
@@ -28,7 +28,7 @@ useHead(() => ({
   <PageLayout :title="t.logbookTitle" :lead="t.logbookLead">
     <PageSection tone="white">
       <p v-if="!entries.length" class="text-[18px]">{{ t.logbookEmpty }}</p>
-      <EntryCard v-for="entry in entries" :key="entry.id" :entry="entry" />
+      <EntryCard v-for="entry in entries" :key="entry.id" :entry="entry" with-open />
     </PageSection>
   </PageLayout>
 </template>

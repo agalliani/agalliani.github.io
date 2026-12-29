@@ -5,8 +5,8 @@ export default {
   order: 30,
   title: { it: 'Server MCP per Bing', en: 'MCP server for Bing' },
   text: {
-    it: 'Collega gli assistenti AI a Bing Webmaster Tools. È open source.',
-    en: 'Connects AI assistants to Bing Webmaster Tools. Open source.',
+    it: 'Serve a collegare gli assistenti AI a Bing Webmaster Tools, ed è open source.',
+    en: 'It connects AI assistants to Bing Webmaster Tools, and it’s open source.',
   },
   links: [
     {

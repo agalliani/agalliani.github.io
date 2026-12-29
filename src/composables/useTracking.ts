@@ -5,6 +5,7 @@
 // Pages are counted by address, so /en/... already says which language was read.
 // The rest are events, named so that they sort together in the dashboard:
 //
+//   home/<id>         a piece of work was picked from the home page
 //   lavoro/<id>       a link of a piece of work was opened
 //   letto/<slug>      a logbook entry was read to the end
 //   contatto/<what>   LinkedIn or the CV was opened
@@ -33,13 +34,14 @@ function send(params: Record<string, string>): void {
 
 const sendEvent = (name: string) => send({ p: name, t: name, e: 'true' })
 
-/** The one name a clicked link is counted under, or null for internal links. */
+/** The one name a clicked link is counted under, or null for one that isn't counted. */
 function nameOf(link: HTMLAnchorElement): string | null {
   const isLink = (address: string) => link.href === new URL(address, window.location.href).href
   if (isLink(PROFILES.linkedin)) return 'contatto/linkedin'
   if (isLink(PROFILES.cv)) return 'contatto/cv'
-  if (!/^https?:$/.test(link.protocol) || link.host === window.location.host) return null
+  if (!/^https?:$/.test(link.protocol)) return null
   const work = link.closest<HTMLElement>('[data-work]')?.dataset.work
+  if (link.host === window.location.host) return work ? `home/${work}` : null
   return work ? `lavoro/${work}` : `esterno/${link.hostname.replace(/^www\./, '')}`
 }
 

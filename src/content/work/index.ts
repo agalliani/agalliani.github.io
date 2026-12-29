@@ -1,5 +1,6 @@
 import type { WorkGroup, WorkItem } from '../types'
 import { workGroups } from './groups'
+import { homeWork } from './home'
 
 // Every file in ./items is one piece of work and is picked up on its own:
 // adding one means adding a file, with no list to update.
@@ -21,3 +22,9 @@ export const workByGroup: (WorkGroup & { items: (WorkItem & { id: string })[] })
     items: items.filter((i) => i.group === group.id).sort((a, b) => a.order - b.order),
   }))
   .filter((group) => group.items.length > 0)
+
+export const featuredWork = homeWork.map(({ id, caption }) => {
+  const photo = items.find((item) => item.id === id)?.media?.[0]
+  if (!photo) throw new Error(`home page work "${id}": no such item, or it has no media`)
+  return { id, caption, photo }
+})
