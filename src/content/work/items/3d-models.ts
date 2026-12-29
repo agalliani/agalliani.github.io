@@ -35,7 +35,7 @@ export default {
       src: modelMostHandlebar,
       width: 600,
       height: 600,
-      alt: { it: 'Il supporto da manubrio di MOST', en: 'The MOST handlebar mount' },
+      alt: { it: 'Il supporto da manubrio di MOST, con le schede montate al centro', en: 'The MOST handlebar mount, with the boards fitted at its centre' },
     },
     {
       src: modelGiroSupport,
