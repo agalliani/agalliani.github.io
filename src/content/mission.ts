@@ -30,8 +30,8 @@ export const decisions: MissionTopic[] = [
     id: 'goal',
     title: { it: 'L’obiettivo', en: 'The goal' },
     text: {
-      it: 'Oltre 35.000 metri, restando sotto i 4 kg in tutto.',
-      en: 'Above 35,000 metres, staying under 4 kg in total.',
+      it: 'Oltre 35.000 metri, con un carico sotto i 4 kg, pallone escluso.',
+      en: 'Above 35,000 metres, with a payload under 4 kg, balloon excluded.',
     },
   },
   {
@@ -98,8 +98,8 @@ export const mission: Record<
     en: 'I want to send something I built with my own hands up there, and then find it again.',
   },
   summary: {
-    it: 'Un pallone, una scatola con videocamera e sensori, meno di 4 kg in tutto. Lo progetto in pubblico, errori compresi.',
-    en: 'A balloon, a box with a camera and sensors, less than 4 kg in total. I’m designing it in public, mistakes included.',
+    it: 'Un pallone, una scatola con videocamera e sensori: meno di 4 kg di carico, pallone escluso. Lo progetto in pubblico, errori compresi.',
+    en: 'A balloon, a box with a camera and sensors: a payload under 4 kg, balloon excluded. I’m designing it in public, mistakes included.',
   },
   action: { it: 'Guarda a che punto siamo', en: 'See where we are' },
   /** Change these two when something actually leaves the ground. */
