@@ -54,11 +54,6 @@ const it = {
   notFoundTitle: 'Qui non c’è niente',
   notFoundLead: 'La pagina che cerchi non esiste o è stata spostata.',
 
-  consentText:
-    'Uso Google Analytics e Microsoft Clarity per capire come viene letto il sito. Nessun dato viene usato per pubblicità.',
-  consentAccept: 'Accetta',
-  consentReject: 'Rifiuta',
-
   feedTitle: 'Diario di bordo di Andrea Galliani',
   seoHomeDesc:
     'Voglio mandare un pallone oltre i 35.000 metri con una scatola costruita da me, e poi ritrovarla. Il progetto in pubblico, tappa per tappa, di Andrea Galliani.',
@@ -117,11 +112,6 @@ const en: Messages = {
 
   notFoundTitle: 'There is nothing here',
   notFoundLead: 'The page you are looking for does not exist or has moved.',
-
-  consentText:
-    'I use Google Analytics and Microsoft Clarity to understand how the site is read. No data is used for advertising.',
-  consentAccept: 'Accept',
-  consentReject: 'Reject',
 
   feedTitle: 'Andrea Galliani’s logbook',
   seoHomeDesc:

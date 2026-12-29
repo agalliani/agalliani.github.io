@@ -16,9 +16,8 @@ export const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
 
         /*
-         * Varianti del sito. Le CTA qui sono pill piene, non i bottoni squadrati
-         * di shadcn, e `night` serve alla ConsentBanner, che vive su fondo scuro
-         * mentre i token mappati sono light-only.
+         * Varianti del sito: pill piene, non i bottoni squadrati di shadcn.
+         * `night` è per i fondi scuri, perché i token mappati sono light-only.
          */
         brand: 'rounded-full bg-brand text-white hover:opacity-90',
         soft: 'rounded-full bg-surface text-ink hover:bg-surface-2',

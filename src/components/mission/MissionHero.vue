@@ -3,7 +3,6 @@ import ActionLink from '../layout/ActionLink.vue'
 import BalloonDrawing from './BalloonDrawing.vue'
 import { milestonesClosed, mission } from '@/content/mission'
 import { useI18n } from '@/composables/useI18n'
-import { track } from '@/composables/useAnalytics'
 
 const { t, tr } = useI18n()
 </script>
@@ -20,8 +19,6 @@ const { t, tr } = useI18n()
         <ActionLink
           to="#milestones"
           :label="tr(mission.action)"
-          context="hero"
-          @click="track('cta_click', { target: 'milestones', location: 'hero' })"
         />
         <span class="text-[18px] font-semibold">{{ t.milestonesClosed(milestonesClosed) }}</span>
       </div>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import { useHead } from '@unhead/vue'
-import ConsentBanner from './components/ConsentBanner.vue'
 import { useI18n } from './composables/useI18n'
 
 const { t, lang } = useI18n()
@@ -37,7 +36,5 @@ useHead(() => ({
 
 <template>
   <RouterView />
-  <!-- Sits here rather than in a view: it has to outlive route changes. -->
-  <ConsentBanner />
 </template>
 

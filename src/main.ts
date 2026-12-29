@@ -3,12 +3,10 @@ import './assets/main.css'
 
 import { ViteSSG } from 'vite-ssg'
 import { createPinia } from 'pinia'
-import { nextTick } from 'vue'
 
 import App from './App.vue'
 import { routes } from './router'
-import { trackPageView } from './composables/useAnalytics'
-import { initConsentFromStorage } from './composables/useConsent'
+import { startTracking } from './composables/useTracking'
 import { createLangRef, LANG_KEY } from './composables/useI18n'
 import { langFromPath } from './i18n/routing'
 
@@ -43,33 +41,7 @@ export const createApp = ViteSSG(
       lang.value = langFromPath(to.path)
     })
 
-    // GA4 pageviews. `send_page_view: false` in the gtag config (useAnalytics) means
-    // nothing is sent automatically, so every view — the landing one included —
-    // comes from here. Without this the SPA reported one pageview per session.
-    if (!isClient) return
-
-    // Loads Google Analytics and Clarity only if this visitor already accepted.
-    // Must come before the first pageview below.
-    initConsentFromStorage()
-
-    let lastPath = ''
-    const sendPageView = async (path: string) => {
-      // afterEach also fires for the initial navigation on hydration, which
-      // would otherwise double up with the isReady() call below.
-      if (path === lastPath) return
-      lastPath = path
-      // unhead writes document.title in a timer it sets once the new view has
-      // rendered. nextTick alone is too early and reports the *previous* page's
-      // title; a timer queued after unhead's runs after it.
-      await nextTick()
-      await new Promise((resolve) => setTimeout(resolve))
-      trackPageView(path, document.title)
-    }
-
-    router.isReady().then(() => sendPageView(router.currentRoute.value.fullPath))
-    router.afterEach((to) => {
-      void sendPageView(to.fullPath)
-    })
+    if (isClient) startTracking(router)
   },
 )
 

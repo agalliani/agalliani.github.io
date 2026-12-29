@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import PageLayout from '../components/layout/PageLayout.vue'
@@ -10,8 +10,7 @@ import { usePost, usePosts, formatPostDate } from '../composables/useBlogPosts'
 import { useI18n } from '../composables/useI18n'
 import { seoArticle, seoLinks, seoOpenGraph, seoSocial } from '../composables/useSeo'
 import { blogPostSchema, jsonLdScript } from '../composables/useStructuredData'
-import { track, trackOutbound } from '../composables/useAnalytics'
-import { useScrollDepth } from '../composables/useScrollDepth'
+import { useReadToEnd } from '../composables/useTracking'
 // Post formulas are pre-rendered to KaTeX markup at sync time
 // (scripts/sync-blog-content.js); only this stylesheet (and its fonts) ships,
 // and only on the routes that can contain math.
@@ -46,24 +45,7 @@ const related = computed(() =>
   allPosts.value.filter((p) => p.slug !== post.value?.slug).slice(0, 2),
 )
 
-useScrollDepth(body, slug)
-
-// Links inside the post come from v-html, so there's no template to hang a
-// @click on — one delegated listener on the container covers them all,
-// including any added by future posts.
-const onBodyClick = (e: MouseEvent) => {
-  const anchor = (e.target as HTMLElement | null)?.closest('a')
-  if (!anchor) return
-  if (anchor.hostname && anchor.hostname !== window.location.hostname) {
-    trackOutbound(anchor.href, anchor.textContent?.trim() || anchor.href, 'post_body')
-  }
-}
-
-onMounted(() => {
-  body.value?.addEventListener('click', onBodyClick)
-})
-
-onBeforeUnmount(() => body.value?.removeEventListener('click', onBodyClick))
+useReadToEnd(body, slug)
 
 // Meta tags are baked into the static HTML by vite-ssg → social crawlers (which
 // don't run JS) and search engines see them in the server response.
@@ -121,7 +103,6 @@ useHead(() => {
                 <RouterLink
                   :to="other.path"
                   class="link text-[21px] font-semibold leading-[1.3]"
-                  @click="track('blog_post_click', { slug: other.slug, location: 'post_related' })"
                 >
                   {{ other.title }}
                 </RouterLink>

@@ -4,7 +4,6 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from '@/composables/useI18n'
 import { usePost } from '@/composables/useBlogPosts'
 import { pagePath, type PageId } from '@/i18n/routing'
-import { track } from '@/composables/useAnalytics'
 
 // The only navigation of the site, drawn inside the dark top of every page.
 
@@ -33,13 +32,11 @@ const switchTo = computed(() => {
   if (route.params.slug) return entry.value?.langPaths[other.value] ?? pagePath('logbook', other.value)
   return pagePath((route.meta.page as PageId | undefined) ?? 'home', other.value)
 })
-
-const onNav = (target: string) => track('nav_click', { target, location: 'header' })
 </script>
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-x-8 text-[17px] font-semibold">
-    <RouterLink :to="to('home')" class="py-[11px] no-underline" @click="onNav('brand')">{{ t.brand }}</RouterLink>
+    <RouterLink :to="to('home')" class="py-[11px] no-underline">{{ t.brand }}</RouterLink>
     <nav class="flex flex-wrap gap-x-6" :aria-label="lang === 'it' ? 'Principale' : 'Main'">
       <RouterLink
         v-for="l in links"
@@ -48,7 +45,6 @@ const onNav = (target: string) => track('nav_click', { target, location: 'header
         class="py-[11px]"
         :class="isCurrent(l.to) ? 'border-b-2 no-underline' : 'link'"
         :aria-current="isCurrent(l.to) ? (route.path === l.to ? 'page' : 'true') : undefined"
-        @click="onNav(l.to)"
       >
         {{ l.label }}
       </RouterLink>
@@ -57,7 +53,6 @@ const onNav = (target: string) => track('nav_click', { target, location: 'header
         class="link py-[11px]"
         :hreflang="other"
         :lang="other"
-        @click="track('language_switch', { to: other })"
       >
         {{ t.switchLang }}
       </RouterLink>

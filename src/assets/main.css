@@ -30,7 +30,7 @@
   --color-burst: #d9540b;
   --color-ember: #b3430a;
 
-  /* Nomi usati dai componenti in ui/ e dalla ConsentBanner */
+  /* Nomi usati dai componenti in ui/ */
   --color-ink: var(--color-space);
   --color-ink-soft: #46506b;
   --color-ink-faint: #59627a;
@@ -110,7 +110,7 @@
 /*
  * Il sito è light-only e non esiste alcun toggle che aggiunga `.dark`: questo
  * blocco non è mai attivo oggi. Vale comunque la pena tenerlo mappato sulla
- * palette `night-*` (quella della ConsentBanner), perché i componenti shadcn
+ * palette `night-*`, perché i componenti shadcn
  * generati contengono classi `dark:` — senza fallback definiti, un eventuale
  * dark mode futuro partirebbe con colori rotti invece che semplicemente
  * inattivi.

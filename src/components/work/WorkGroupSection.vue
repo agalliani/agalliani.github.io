@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { workByGroup } from '@/content/work'
 import { useI18n } from '@/composables/useI18n'
-import { trackOutbound } from '@/composables/useAnalytics'
 
 defineProps<{ group: (typeof workByGroup)[number] }>()
 const { tr } = useI18n()
@@ -19,6 +18,7 @@ const { tr } = useI18n()
       <article
         v-for="item in group.items"
         :id="item.id"
+        :data-work="item.id"
         :key="item.id"
         class="flex flex-wrap gap-x-8 gap-y-1 border-t border-rule pb-[18px] pt-4"
       >
@@ -31,7 +31,6 @@ const { tr } = useI18n()
               target="_blank"
               rel="noopener"
               class="link whitespace-nowrap font-semibold"
-              @click="trackOutbound(link.url, item.title.en, 'work_page')"
               >{{ tr(link.label) }}</a
             >{{ ' ' }}
           </template>

@@ -4,7 +4,6 @@ import SectionTitle from './SectionTitle.vue'
 import ActionLink from './ActionLink.vue'
 import { PROFILES } from '@/site/links'
 import { useI18n } from '@/composables/useI18n'
-import { track, trackOutbound } from '@/composables/useAnalytics'
 
 const { t } = useI18n()
 
@@ -28,7 +27,6 @@ const profiles = [
             target="_blank"
             rel="noopener"
             class="link py-2.5"
-            @click="trackOutbound(p.url, p.label, 'footer_social')"
           >
             {{ p.label }}
           </a>
@@ -40,8 +38,6 @@ const profiles = [
         <ActionLink
           :to="PROFILES.linkedin"
           :label="t.helpButton"
-          context="footer_help"
-          @click="track('contact_click', { method: 'linkedin' })"
         />
       </div>
     </div>

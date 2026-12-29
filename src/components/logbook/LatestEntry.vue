@@ -13,7 +13,7 @@ const latest = useLatestPosts(1)
 <template>
   <PageSection v-if="latest.length" tone="white">
     <SectionTitle class="mb-8">{{ t.logbookLatest }}</SectionTitle>
-    <EntryCard v-for="entry in latest" :key="entry.id" :entry="entry" location="home" />
+    <EntryCard v-for="entry in latest" :key="entry.id" :entry="entry" />
     <TextLink :to="to('logbook')">{{ t.logbookAll }}</TextLink>
   </PageSection>
 </template>

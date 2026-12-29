@@ -41,6 +41,7 @@ Content, addresses and components are separate. Most changes touch **one content
 | menu labels, headings, meta descriptions | `src/i18n/messages.ts` | |
 | a page address, or an old address to redirect | `src/site/pages.json` | Then mirror `moved` in `vercel.json`; `npm run check` fails if they differ. |
 | LinkedIn, GitHub, CV… | `src/site/links.ts` | |
+| the GoatCounter site code | `src/site/tracking.ts` | Empty = nothing is counted. |
 | colours, font | `@theme` in `src/assets/main.css` | |
 | the order of the sections on the home page | `src/views/HomeView.vue` | One component per line. |
 
@@ -107,7 +108,7 @@ Italian is the default and lives at the bare paths; English lives under `/en`. *
 - `vercel.json` gives `sitemap.xml`/`robots.txt`/`rss.xml` correct content-type + caching and rewrites everything else to the SPA entry.
 
 ### Styling
-Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of theme tokens (there is no `tailwind.config.js` — it was a dead v3-style file and was removed). PostCSS uses `@tailwindcss/postcss`; there is deliberately **no `@tailwindcss/vite` plugin**, because swapping the bundler plugin in a project that also runs `vite-ssg` + `VitePWA` buys nothing. The palette goes from space to ground (`space`, `sky-high`, `sky-mid`, `sky-low`, `air`, `ground`, `soil`) and `PageSection` turns each into a background/text pair (`tone`). Orange: `flare` on dark, `ember` for text on light. The font, Bricolage Grotesque, is served by the site itself (`@fontsource-variable`), with no request to Google. The `night-*` tokens serve the consent bar; there is no dark mode.
+Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of theme tokens (there is no `tailwind.config.js` — it was a dead v3-style file and was removed). PostCSS uses `@tailwindcss/postcss`; there is deliberately **no `@tailwindcss/vite` plugin**, because swapping the bundler plugin in a project that also runs `vite-ssg` + `VitePWA` buys nothing. The palette goes from space to ground (`space`, `sky-high`, `sky-mid`, `sky-low`, `air`, `ground`, `soil`) and `PageSection` turns each into a background/text pair (`tone`). Orange: `flare` on dark, `ember` for text on light. The font, Bricolage Grotesque, is served by the site itself (`@fontsource-variable`), with no request to Google. The `night-*` tokens are for dark surfaces; there is no dark mode.
 
 ### shadcn-vue
 `ui.shadcn.com` is React-only. The library in use is **shadcn-vue** (`shadcn-vue.com`), the Vue port: same token names and CLI, components built on **reka-ui** instead of Radix. Config in `components.json`; generated components land in `src/components/ui/<name>/` and are **ours to edit** — that is the point of the tool.
@@ -116,11 +117,11 @@ Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of 
 - **Theme:** `main.css` holds the site palette in `@theme` (literal hex, the source of truth) and maps the shadcn tokens onto it in `:root` (`--foreground: var(--color-ink)`, `--border: var(--color-line)`, `--ring: var(--color-brand)`, …), which `@theme inline` then exposes as `--color-*`. Adding a shadcn component must never change the site's colors, and changing a colour in `@theme` must propagate to the components. The `.dark` block is mapped to the `night-*` palette and is currently never active.
 - `init` injects a Google-Fonts `@import` for Geist and forces `font-sans` on `<body>`. Both were removed on purpose: the site serves its own font (`--font-ui`). **Re-check `main.css` after any future `init`/`apply`.**
 - Site-specific variants (`brand`/`soft`/`night` + sizes `cta`/`pill` on Button; `meta`/`tech` on Badge) live in the components' `index.ts` `cva` blocks, not as class strings scattered through templates.
-- **SSG rules.** Pure primitives (Button, Badge, Breadcrumb, Card) prerender fine. Anything with an overlay or floating layer (`Dialog`, `Popover`, `Tooltip`, `NavigationMenu`, `Carousel`, `Sheet`) must go behind the client-only pattern used in `ConsentBanner.vue` (a `mounted` ref flipped in `onMounted`) or `<ClientOnly>`. And **never** introduce module-level mutable state in a wrapper (toast queues, global dialog stores, `useColorMode`): vite-ssg prerenders routes concurrently in one process — that is the bug that forced `lang` to become a per-app-instance ref in `main.ts`.
+- **SSG rules.** Pure primitives (Button, Badge, Breadcrumb, Card) prerender fine. Anything with an overlay or floating layer (`Dialog`, `Popover`, `Tooltip`, `NavigationMenu`, `Carousel`, `Sheet`) must go behind a client-only pattern (a `mounted` ref flipped in `onMounted`) or `<ClientOnly>`. And **never** introduce module-level mutable state in a wrapper (toast queues, global dialog stores, `useColorMode`): vite-ssg prerenders routes concurrently in one process — that is the bug that forced `lang` to become a per-app-instance ref in `main.ts`.
 - Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ## Notes
-- **Tracking and consent:** `composables/useConsent.ts` is the only place that loads Google Analytics (`useAnalytics.ts`) and Microsoft Clarity (`useClarity.ts`), and only after the visitor accepts. Never put a third-party tag in `index.html` or call them from elsewhere: a refusal must send nothing to either.
+- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
 - Pinia is installed and registered but currently unused (no stores).
 - PWA is enabled via `vite-plugin-pwa` (autoUpdate, offline caching of fonts/assets) — config in `vite.config.ts`.
 - The `@` alias resolves to `src/`.

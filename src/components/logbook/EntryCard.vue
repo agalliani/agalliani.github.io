@@ -5,9 +5,8 @@ import { logbookNotes } from '@/content/logbook-notes'
 import { decisions, intentions } from '@/content/mission'
 import type { LocalizedBlogPost } from '@/composables/useBlogPosts'
 import { useI18n } from '@/composables/useI18n'
-import { track } from '@/composables/useAnalytics'
 
-const props = defineProps<{ entry: LocalizedBlogPost; location: string }>()
+const props = defineProps<{ entry: LocalizedBlogPost }>()
 const { t, tr } = useI18n()
 
 const note = computed(() => logbookNotes[props.entry.id])
@@ -28,7 +27,7 @@ const rows = computed(() =>
     <div class="min-w-0 flex-[1_1_380px]">
       <p v-if="topic" class="text-[17px] font-semibold text-ember">{{ tr(topic.title) }}</p>
       <h2 class="mt-1 text-[26px] font-bold leading-[1.2]">
-        <RouterLink :to="entry.path" class="link" @click="track('blog_post_click', { slug: entry.slug, location })">
+        <RouterLink :to="entry.path" class="link">
           {{ entry.title }}
         </RouterLink>
       </h2>

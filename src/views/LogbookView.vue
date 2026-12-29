@@ -28,7 +28,7 @@ useHead(() => ({
   <PageLayout :title="t.logbookTitle" :lead="t.logbookLead">
     <PageSection tone="white">
       <p v-if="!entries.length" class="text-[18px]">{{ t.logbookEmpty }}</p>
-      <EntryCard v-for="entry in entries" :key="entry.id" :entry="entry" location="logbook" />
+      <EntryCard v-for="entry in entries" :key="entry.id" :entry="entry" />
     </PageSection>
   </PageLayout>
 </template>
