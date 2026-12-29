@@ -36,7 +36,7 @@ Content, addresses and components are separate. Most changes touch **one content
 | the balloon mission: opening, what is being built now, what comes after, flight captions | `src/content/mission.ts` | The only file with mission facts. They are owned by `stato-missione.md` in the `hab` project and copied by hand; no automatic sync. |
 | a piece of past work | a new file in `src/content/work/items/` | Picked up automatically. See the example below. |
 | a section of the work page | `src/content/work/groups.ts` | Order of the array = order on the page. |
-| the "Da capire" line of a logbook entry | `src/content/logbook-notes.ts` | Keyed by Italian slug, optional. |
+| the "still open" line of a logbook entry | `src/content/logbook-notes.ts` | Keyed by Italian slug, optional. |
 | the pieces of work shown on the home page | `src/content/work/home.ts` | Ids of items that have `media`; the first is shown large; a wrong one fails the build. |
 | a logbook entry | the `hab` repo, then `npm run sync-blog` | Never edit `src/content/blog/*.json` by hand. |
 | menu labels, headings, meta descriptions | `src/i18n/messages.ts` | |
@@ -68,7 +68,7 @@ The previous site had more projects, with longer descriptions and galleries: `gi
 ### Content rules
 - Every text is `{ it, en }`; a missing language fails the type-check.
 - Mission: publish a figure only if it is in `stato-missione.md` or in a published entry. No launch dates, intentions worded as intentions.
-- Plain words, few sentences. One fact is told once per page. No aphorisms, no poetic headings, no closing punchlines, no label-plus-sentence grids: Andrea found them wordy and obviously AI-written. Prefer a real photo or a date to an adjective.
+- Write the way Andrea does in the logbook entries: first person, everyday words, connected sentences that give the reason ("quindi", "perché", "però", "ma forse"), doubts said openly. Few texts, but each one a natural sentence: strings of clipped three-word sentences read as machine-made just as much as wordy ones. One fact is told once per page. No aphorisms, no poetic headings, no closing punchlines, no label-plus-sentence grids. Never invent an experience or an opinion for Andrea. Prefer a real photo or a date to an adjective.
 - The Bosch Sensortec competition was won **by a team**.
 - The site shows work; it does not offer services.
 

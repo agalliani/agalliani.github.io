@@ -7,7 +7,7 @@ import { useI18n } from '@/composables/useI18n'
 import { track } from '@/composables/useAnalytics'
 
 const props = defineProps<{ entry: LocalizedBlogPost; location: string; withOpen?: boolean }>()
-const { t, tr, lang } = useI18n()
+const { tr, lang } = useI18n()
 
 const open = computed(() => (props.withOpen ? openQuestions[props.entry.id] : undefined))
 </script>
@@ -23,7 +23,7 @@ const open = computed(() => (props.withOpen ? openQuestions[props.entry.id] : un
           {{ entry.title }}
         </RouterLink>
       </component>
-      <p v-if="open" class="mt-2 text-[18px] leading-[1.45]">{{ t.noteOpen }}: {{ tr(open) }}</p>
+      <p v-if="open" class="mt-2 text-[18px] leading-[1.45]">{{ tr(open) }}</p>
     </div>
   </article>
 </template>

@@ -21,10 +21,9 @@ const it = {
 
   logbookTitle: 'Diario',
   logbookLead:
-    'Gli articoli sul pallone stratosferico.',
+    'Qui racconto il progetto del pallone mentre prende forma, comprese le cose che non ho ancora capito.',
   logbookAll: 'Tutto il diario',
   logbookEmpty: 'Il diario è ancora vuoto.',
-  noteOpen: 'Da capire',
   entryBack: 'Torna al diario',
   entryMore: 'Continua a leggere',
   entryNotFound: 'Pagina del diario non trovata',
@@ -32,12 +31,12 @@ const it = {
 
   workTitle: 'Lavori',
   workLead:
-    'Elettronica e tecnologia al servizio delle persone.',
+    'Quello che ho fatto finora, prima in università e poi in azienda, cercando di mettere l’elettronica al servizio delle persone.',
   workAll: 'Tutti i lavori',
 
   contactTitle: 'Contatti',
   contactLead:
-    'Progetto chip analogici e ho un Ph.D. in Microelettronica. Se hai già lanciato un pallone, conosci un fornitore o hai un campo in pianura padana, scrivimi.',
+    'Ho un Ph.D. in Microelettronica e progetto chip analogici, ma di palloni so ancora poco. Quindi se ne hai già lanciato uno, conosci un fornitore o hai un campo in pianura padana, scrivimi.',
   contactButton: 'Scrivimi su LinkedIn',
 
   notFoundTitle: 'Qui non c’è niente',
@@ -74,10 +73,9 @@ const en: Messages = {
 
   logbookTitle: 'Logbook',
   logbookLead:
-    'The articles about the stratospheric balloon.',
+    'Here I write about the balloon project as it takes shape, including the things I haven’t figured out yet.',
   logbookAll: 'The whole logbook',
   logbookEmpty: 'The logbook is still empty.',
-  noteOpen: 'Open',
   entryBack: 'Back to the logbook',
   entryMore: 'Keep reading',
   entryNotFound: 'Logbook page not found',
@@ -85,12 +83,12 @@ const en: Messages = {
 
   workTitle: 'Work',
   workLead:
-    'Electronics and technology at the service of people.',
+    'What I’ve done so far, first at university and then in industry, trying to put electronics at the service of people.',
   workAll: 'All the work',
 
   contactTitle: 'Contact',
   contactLead:
-    'I design analog chips and have a Ph.D. in Microelectronics. If you have launched a balloon before, know a supplier or have a field in the Po Valley, write to me.',
+    'I have a Ph.D. in Microelectronics and I design analog chips, but I still know little about balloons. So if you’ve launched one before, know a supplier or have a field in the Po Valley, write to me.',
   contactButton: 'Message me on LinkedIn',
 
   notFoundTitle: 'There is nothing here',

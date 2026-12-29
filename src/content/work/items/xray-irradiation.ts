@@ -8,8 +8,8 @@ export default {
   order: 40,
   title: { it: 'Irraggiamento a raggi\u00a0X', en: 'X-ray irradiation' },
   text: {
-    it: 'All’INFN di Padova ho gestito l’acquisizione dei dati del primo chip di Falaphel, la versione flash ADC, durante e dopo l’esposizione.',
-    en: 'At INFN Padova I ran the data acquisition for the first Falaphel chip, the flash ADC version, during and after exposure.',
+    it: 'All’INFN di Padova il primo chip di Falaphel, la versione flash ADC, è finito sotto i raggi X per vedere come reagiva alle radiazioni, e io ho gestito l’acquisizione dei dati durante e dopo l’esposizione.',
+    en: 'At INFN Padova the first Falaphel chip, the flash ADC version, went under X-rays to see how it reacted to radiation, and I ran the data acquisition during and after exposure.',
   },
   media: [
     {

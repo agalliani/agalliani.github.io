@@ -12,8 +12,8 @@ export const opening: Record<'wish' | 'goal' | 'text' | 'drawingAlt', Localized>
   wish: { it: 'Voglio mandare un pallone oltre i', en: 'I want to send a balloon above' },
   goal: { it: '35.000 metri', en: '35,000 metres' },
   text: {
-    it: 'Sono Andrea Galliani e di mestiere progetto chip. Al pallone voglio appendere una scatola con videocamera e sensori fatta da me, e ritrovarla dopo il volo. Per ora non ho costruito niente di tutto questo.',
-    en: 'I’m Andrea Galliani and I design chips for a living. I want to hang a box I built myself, with a camera and sensors, under the balloon and find it again after the flight. So far I haven’t built any of it.',
+    it: 'Sono Andrea Galliani e di mestiere progetto chip. Penso che nello spazio non potrò andarci di persona, ma forse può arrivarci vicino qualcosa fatto con le mie mani, cioè una scatola con videocamera e sensori appesa a un pallone. Per ora non ho ancora costruito nulla.',
+    en: 'I’m Andrea Galliani and I design chips for a living. I don’t think I’ll ever get to space in person, but maybe something I made with my own hands can get close to it, namely a box with a camera and sensors hanging from a balloon. So far I haven’t built anything yet.',
   },
   drawingAlt: {
     it: 'Disegno di un pallone stratosferico con paracadute e scatola degli strumenti',
@@ -23,40 +23,40 @@ export const opening: Record<'wish' | 'goal' | 'text' | 'drawingAlt', Localized>
 
 /** The one thing to do now. */
 export const now: Record<'title' | 'text', Localized> = {
-  title: { it: 'Adesso: la scatola di prova', en: 'Now: the test box' },
+  title: { it: 'Da dove comincio', en: 'Where I’m starting' },
   text: {
-    it: 'La costruisco con le schede ESP32-S3 che ho già. Deve registrare posizione, foto e temperatura su una scheda SD. La affido a qualcuno per 4 ore, poi provo a ricostruire il percorso.',
-    en: 'I’m building it with the ESP32-S3 boards I already have. It has to log position, photos and temperature to an SD card. I hand it to someone for 4 hours, then try to reconstruct the route.',
+    it: 'Il difficile non è tanto lanciare la scatola quanto ritrovarla, quindi parto da una versione di prova fatta con le schede ESP32-S3 che ho già. La darò a qualcuno per 4 ore mentre registra posizione, foto e temperatura su una scheda SD, e poi vedrò se riesco a ricostruire il percorso.',
+    en: 'The hard part isn’t so much launching the box as finding it again, so I’m starting with a test version made from the ESP32-S3 boards I already have. I’ll give it to someone for 4 hours while it logs position, photos and temperature to an SD card, and then I’ll see if I can reconstruct the route.',
   },
 }
 
 /** What may come after, in order. Intentions, not promises: one line each. */
 export const later: Localized[] = [
-  { it: 'Scatola completa', en: 'Complete box' },
+  { it: 'Costruire la scatola completa', en: 'Build the complete box' },
   {
-    it: 'Domanda all’ENAC, assicurazione e terreno',
-    en: 'Application to ENAC (the Italian aviation authority), insurance and a launch field',
+    it: 'Fare domanda all’ENAC, fare l’assicurazione e trovare un terreno da cui lanciare',
+    en: 'Apply to ENAC (the Italian aviation authority), get insured and find a field to launch from',
   },
-  { it: 'Primo volo, con un pallone da 600 grammi', en: 'First flight, with a 600-gram balloon' },
+  { it: 'Fare un primo volo con un pallone da 600 grammi', en: 'Make a first flight with a 600-gram balloon' },
   {
-    it: 'Oltre i 35.000 metri, se recupero la prima scatola',
-    en: 'Above 35,000 metres, if I get the first box back',
+    it: 'Se recupero la scatola, provare a superare i 35.000 metri',
+    en: 'If I get the box back, try to go above 35,000 metres',
   },
 ]
 
 /** The flight drawing. Four captions, one per point of the curve. */
 export const flight: { title: Localized; drawingAlt: Localized; steps: Localized[] } = {
-  title: { it: 'Come va un volo', en: 'How a flight goes' },
+  title: { it: 'Come dovrebbe andare il volo', en: 'How the flight should go' },
   drawingAlt: {
     it: 'Profilo del volo: salita lenta, scoppio nel punto più alto, discesa con il paracadute, recupero a terra',
     en: 'Flight profile: slow climb, burst at the highest point, descent by parachute, recovery on the ground',
   },
   steps: [
-    { it: 'Sale con l’elio', en: 'Helium takes it up' },
-    { it: 'A 11 km trova −56\u00a0°C', en: 'At 11 km it meets −56\u00a0°C' },
-    { it: 'In cima il pallone scoppia, come previsto', en: 'At the top the balloon bursts, as planned' },
+    { it: 'L’elio fa salire il pallone con la scatola appesa sotto', en: 'Helium lifts the balloon with the box hanging below' },
+    { it: 'A 11 km ci sono già −56\u00a0°C, e l’elettronica soffre il freddo', en: 'At 11 km it’s already −56\u00a0°C, and electronics don’t like the cold' },
+    { it: 'Più sale più il pallone si gonfia, finché a un certo punto scoppia', en: 'The higher it goes the more the balloon swells, until at some point it bursts' },
     {
-      it: 'La scatola scende col paracadute e vado a cercarla',
+      it: 'La scatola scende col paracadute e io vado a cercarla',
       en: 'The box comes down by parachute and I go looking for it',
     },
   ],

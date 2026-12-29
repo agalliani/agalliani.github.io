@@ -6,8 +6,8 @@ export default {
   order: 35,
   title: { it: 'Dal chip alla scheda', en: 'From chip to board' },
   text: {
-    it: 'Ho progettato le schede su cui montare i chip e seguito il wire bonding all’INFN di Torino e Milano.',
-    en: 'I designed the boards the chips are mounted on and supervised the wire bonding at INFN in Turin and Milan.',
+    it: 'Per misurare un chip bisogna prima montarlo su una scheda, quindi ho progettato anche quelle e ho seguito il wire bonding, cioè i fili sottilissimi che li collegano, all’INFN di Torino e Milano.',
+    en: 'To measure a chip you first have to mount it on a board, so I designed those too and supervised the wire bonding, the very thin wires that connect the two, at INFN in Turin and Milan.',
   },
   media: [
     {

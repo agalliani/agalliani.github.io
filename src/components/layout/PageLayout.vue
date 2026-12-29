@@ -36,7 +36,7 @@ const { t } = useI18n()
         >
           {{ title }}
         </h1>
-        <p v-if="lead" class="mt-5 max-w-[50ch] text-[21px] leading-[1.5] text-haze">{{ lead }}</p>
+        <p v-if="lead" class="mt-5 max-w-[50ch] text-[21px] leading-[1.5] text-haze" :class="picture && 'md:max-xl:max-w-[38%]'">{{ lead }}</p>
         <img v-if="picture" :src="picture" alt="" class="mt-8 w-full md:hidden" />
       </slot>
     </PageSection>

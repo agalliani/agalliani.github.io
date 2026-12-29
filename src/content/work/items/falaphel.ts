@@ -8,8 +8,8 @@ export default {
   order: 10,
   title: { it: 'Falaphel', en: 'Falaphel' },
   text: {
-    it: 'Circuiti mixed-signal a 28 nanometri per portare i segnali su fotonica al silicio, progettati e misurati.',
-    en: 'Mixed-signal circuits in 28-nanometre technology for silicon photonics, designed and measured.',
+    it: 'Ho progettato circuiti a 28 nanometri per portare i segnali dei rivelatori di particelle su fotonica al silicio, e una volta prodotti li ho anche misurati.',
+    en: 'I designed 28-nanometre circuits that carry the signals of particle detectors onto silicon photonics, and once they were made I measured them too.',
   },
   links: [
     {

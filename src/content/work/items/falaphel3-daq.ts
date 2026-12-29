@@ -7,8 +7,8 @@ export default {
   order: 30,
   title: { it: 'Banco di misura di Falaphel-3', en: 'Falaphel-3 test bench' },
   text: {
-    it: 'Un software Python comanda la scheda FPGA, lancia le misure e genera i grafici.',
-    en: 'Python software drives the FPGA board, runs the measurements and generates the plots.',
+    it: 'Per non fare tutte le misure a mano ho scritto un software in Python che comanda la scheda FPGA, lancia le misure e poi genera i grafici.',
+    en: 'To avoid taking every measurement by hand I wrote Python software that drives the FPGA board, runs the measurements and then generates the plots.',
   },
   links: [
     {

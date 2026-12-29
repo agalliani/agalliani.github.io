@@ -7,8 +7,8 @@ export default {
   order: 20,
   title: { it: 'PiHEX', en: 'PiHEX' },
   text: {
-    it: 'Elettronica di lettura per gli acceleratori ad alta luminosità, nel progetto PRIN 2022.',
-    en: 'Readout electronics for high-luminosity accelerators, in the PRIN 2022 project.',
+    it: 'Sono prototipi di chip che ho progettato per leggere i segnali negli acceleratori ad alta luminosità, dentro un progetto PRIN 2022.',
+    en: 'These are prototype chips I designed to read out signals in high-luminosity accelerators, as part of a PRIN 2022 project.',
   },
   links: [
     {
