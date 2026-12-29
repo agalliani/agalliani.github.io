@@ -4,6 +4,7 @@ import SectionTitle from './SectionTitle.vue'
 import portrait from '@/assets/portrait.webp'
 import ActionLink from './ActionLink.vue'
 import { PROFILES } from '@/site/links'
+import { GOATCOUNTER_CODE } from '@/site/tracking'
 import { useI18n } from '@/composables/useI18n'
 
 const { t } = useI18n()
@@ -40,6 +41,7 @@ const profiles = [
         </div>
       </div>
     </div>
-    <p class="mt-10 text-[16px] leading-[1.5]">{{ t.visitsNote }}</p>
+    <!-- Said only when it is true: without a code nothing is counted. -->
+    <p v-if="GOATCOUNTER_CODE" class="mt-10 text-[16px] leading-[1.5]">{{ t.visitsNote }}</p>
   </PageSection>
 </template>

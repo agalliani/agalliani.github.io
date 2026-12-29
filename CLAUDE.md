@@ -125,7 +125,7 @@ Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of 
 - Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ## Notes
-- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. The footer tells visitors about it (`visitsNote` in `messages.ts`): keep the two in step. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
+- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. The footer tells visitors about it (`visitsNote` in `messages.ts`) only when the site code is set. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
 - Pinia is installed and registered but currently unused (no stores).
 - PWA is enabled via `vite-plugin-pwa` (autoUpdate, offline caching of fonts/assets) — config in `vite.config.ts`.
 - The `@` alias resolves to `src/`.
