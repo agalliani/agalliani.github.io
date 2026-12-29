@@ -16,10 +16,14 @@ export interface WorkLink {
   label: Localized
 }
 
-export interface WorkPhoto {
-  /** Imported from assets/images/work: 960×720 WebP. */
+export interface WorkMedia {
+  /** Imported from assets/images/work: a WebP, at most 900 px wide. */
   src: string
+  width: number
+  height: number
   alt: Localized
+  /** A short silent MP4. `src` is then its still, shown until it plays. */
+  video?: string
 }
 
 export interface WorkItem {
@@ -30,5 +34,6 @@ export interface WorkItem {
   title: Localized
   text: Localized
   links?: WorkLink[]
-  photo?: WorkPhoto
+  /** Shown side by side under the text; the first one stands for the item on the home page. */
+  media?: WorkMedia[]
 }

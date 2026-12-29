@@ -1,4 +1,5 @@
-import photo from '@/assets/images/work/pihex.webp'
+import pihex from '@/assets/images/work/pihex.webp'
+import pihexLayout from '@/assets/images/work/pihex-layout.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -15,8 +16,24 @@ export default {
       label: { it: 'Il progetto (PDF)', en: 'The project (PDF)' },
     },
   ],
-  photo: {
-    src: photo,
-    alt: { it: 'Chip PiHEX al microscopio', en: 'PiHEX chips under the microscope' },
-  },
+  media: [
+    {
+      src: pihex,
+      width: 900,
+      height: 743,
+      alt: {
+        it: 'Chip PiHEX al microscopio',
+        en: 'PiHEX chips under the microscope',
+      },
+    },
+    {
+      src: pihexLayout,
+      width: 640,
+      height: 927,
+      alt: {
+        it: 'Il disegno del chip',
+        en: 'The chip layout',
+      },
+    },
+  ],
 } satisfies WorkItem

@@ -1,4 +1,6 @@
-import photo from '@/assets/images/work/falaphel.webp'
+import falaphel from '@/assets/images/work/falaphel.webp'
+import falaphelScreen from '@/assets/images/work/falaphel-screen.webp'
+import falaphelLayout from '@/assets/images/work/falaphel-layout.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -15,8 +17,33 @@ export default {
       label: { it: 'L’articolo', en: 'The paper' },
     },
   ],
-  photo: {
-    src: photo,
-    alt: { it: 'Il chip Falaphel al microscopio', en: 'The Falaphel chip under the microscope' },
-  },
+  media: [
+    {
+      src: falaphel,
+      width: 1200,
+      height: 849,
+      alt: {
+        it: 'Il chip Falaphel al microscopio',
+        en: 'The Falaphel chip under the microscope',
+      },
+    },
+    {
+      src: falaphelScreen,
+      width: 800,
+      height: 853,
+      alt: {
+        it: 'Il chip ingrandito sullo schermo del microscopio',
+        en: 'The chip enlarged on the microscope’s screen',
+      },
+    },
+    {
+      src: falaphelLayout,
+      width: 800,
+      height: 593,
+      alt: {
+        it: 'Il disegno di una parte della matrice del chip',
+        en: 'The layout of part of the chip’s matrix',
+      },
+    },
+  ],
 } satisfies WorkItem

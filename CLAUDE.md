@@ -37,7 +37,7 @@ Content, addresses and components are separate. Most changes touch **one content
 | a piece of past work | a new file in `src/content/work/items/` | Picked up automatically. See the example below. |
 | a section of the work page | `src/content/work/groups.ts` | Order of the array = order on the page. |
 | the "Da capire" line of a logbook entry | `src/content/logbook-notes.ts` | Keyed by Italian slug, optional. |
-| the pieces of work shown on the home page | `src/content/work/home.ts` | Ids of items that have a `photo`; a wrong one fails the build. |
+| the pieces of work shown on the home page | `src/content/work/home.ts` | Ids of items that have `media`; the first is shown large; a wrong one fails the build. |
 | a logbook entry | the `hab` repo, then `npm run sync-blog` | Never edit `src/content/blog/*.json` by hand. |
 | menu labels, headings, meta descriptions | `src/i18n/messages.ts` | |
 | a page address, or an old address to redirect | `src/site/pages.json` | Then mirror `moved` in `vercel.json`; `npm run check` fails if they differ. |
@@ -59,7 +59,7 @@ export default {
 } satisfies WorkItem
 ```
 
-Optional `photo: { src, alt }`: a 960×720 WebP in `src/assets/images/work/`, imported at the top of the file. No faces of people who haven't agreed to be on the site.
+Optional `media: [{ src, width, height, alt }]`: WebP files at most 900 px wide in `src/assets/images/work/`, imported at the top of the file (see `items/falaphel.ts`; `items/xray-irradiation.ts` for a silent MP4 with a still). The originals stay in `src/assets/images/<area>/`. No faces of people who haven't agreed to be on the site.
 
 The previous site had more projects, with longer descriptions and galleries: `git show 9805bf4:src/data/projects.ts`. Their pictures are still in `src/assets/images/`. Check the facts with Andrea before reusing a description.
 

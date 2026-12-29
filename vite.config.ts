@@ -87,6 +87,8 @@ export default defineConfig({
         skipWaiting: true,
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        // Pictures are fetched when a page shows them, not all at the first visit.
+        globIgnores: ['images/**', '**/work/**', 'assets/*.webp'],
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/], // Exclude static SEO files
       }
     })

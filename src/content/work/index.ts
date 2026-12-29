@@ -24,7 +24,7 @@ export const workByGroup: (WorkGroup & { items: (WorkItem & { id: string })[] })
   .filter((group) => group.items.length > 0)
 
 export const featuredWork = homeWork.map(({ id, caption }) => {
-  const photo = items.find((item) => item.id === id)?.photo
-  if (!photo) throw new Error(`home page work "${id}": no such item, or it has no photo`)
+  const photo = items.find((item) => item.id === id)?.media?.[0]
+  if (!photo) throw new Error(`home page work "${id}": no such item, or it has no media`)
   return { id, caption, photo }
 })

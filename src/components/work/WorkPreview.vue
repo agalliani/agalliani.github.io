@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import PageSection from '../layout/PageSection.vue'
 import SectionTitle from '../layout/SectionTitle.vue'
 import TextLink from '../layout/TextLink.vue'
-import { RouterLink } from 'vue-router'
 import { featuredWork } from '@/content/work'
 import { useI18n } from '@/composables/useI18n'
 
@@ -10,20 +10,24 @@ const { t, tr, to } = useI18n()
 </script>
 
 <template>
-  <PageSection tone="paper">
+  <PageSection tone="space">
     <SectionTitle>{{ t.workTitle }}</SectionTitle>
-    <ul class="mt-7 grid list-none gap-x-7 gap-y-5 p-0 sm:grid-cols-3">
-      <li v-for="item in featuredWork" :key="item.id">
-        <RouterLink :to="`${to('work')}#${item.id}`" class="flex items-center gap-4 sm:block">
+    <!-- The first picture is large, the others fill the grid beside it. -->
+    <ul class="mt-7 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 md:grid-cols-4">
+      <li v-for="(item, i) in featuredWork" :key="item.id" :class="i === 0 && 'col-span-2 md:row-span-2'">
+        <RouterLink :to="`${to('work')}#${item.id}`" class="flex h-full flex-col">
           <img
             :src="item.photo.src"
             :alt="tr(item.photo.alt)"
-            width="960"
-            height="720"
+            :width="item.photo.width"
+            :height="item.photo.height"
             loading="lazy"
-            class="aspect-[4/3] w-[42%] shrink-0 object-cover sm:w-full"
+            class="w-full object-cover"
+            :class="i === 0 ? 'aspect-[4/3] md:aspect-auto md:min-h-0 md:flex-1 md:basis-0' : 'aspect-[4/3]'"
           />
-          <span class="link sm:mt-3 sm:block text-[18px] font-semibold leading-[1.4]">{{ tr(item.caption) }}</span>
+          <span class="link mt-2.5 block text-[17px] font-semibold leading-[1.35]" :class="i > 0 && 'md:min-h-[2.7em]'">
+            {{ tr(item.caption) }}
+          </span>
         </RouterLink>
       </li>
     </ul>

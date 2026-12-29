@@ -1,4 +1,5 @@
-import photo from '@/assets/images/work/falaphel3-daq.webp'
+import falaphel3Daq from '@/assets/images/work/falaphel3-daq.webp'
+import falaphel3Microscope from '@/assets/images/work/falaphel3-microscope.webp'
 import type { WorkItem } from '../../types'
 
 export default {
@@ -15,8 +16,24 @@ export default {
       label: { it: 'Il codice', en: 'The code' },
     },
   ],
-  photo: {
-    src: photo,
-    alt: { it: 'Il chip sulla scheda di test, collegata agli strumenti', en: 'The chip on its test board, wired to the instruments' },
-  },
+  media: [
+    {
+      src: falaphel3Daq,
+      width: 900,
+      height: 937,
+      alt: {
+        it: 'Il chip sulla scheda di test, collegata agli strumenti',
+        en: 'The chip on its test board, wired to the instruments',
+      },
+    },
+    {
+      src: falaphel3Microscope,
+      width: 900,
+      height: 817,
+      alt: {
+        it: 'Il chip Falaphel-3 al microscopio',
+        en: 'The Falaphel-3 chip under the microscope',
+      },
+    },
+  ],
 } satisfies WorkItem

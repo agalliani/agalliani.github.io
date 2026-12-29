@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageSection from './PageSection.vue'
 import SectionTitle from './SectionTitle.vue'
-import portrait from '@/assets/propic.webp'
+import portrait from '@/assets/portrait.webp'
 import ActionLink from './ActionLink.vue'
 import { PROFILES } from '@/site/links'
 import { useI18n } from '@/composables/useI18n'
@@ -19,7 +19,7 @@ const profiles = [
 <template>
   <PageSection id="contact" as="footer" tone="soil">
     <div class="flex flex-wrap items-start gap-x-12 gap-y-8">
-      <img :src="portrait" alt="Andrea Galliani" width="574" height="574" loading="lazy" class="size-[180px] object-cover" />
+      <img :src="portrait" alt="Andrea Galliani" width="800" height="522" loading="lazy" class="h-auto w-full max-w-[380px]" />
       <div class="min-w-0 flex-[1_1_420px]">
         <SectionTitle>{{ t.contactTitle }}</SectionTitle>
         <p class="mb-6 mt-3 max-w-[56ch] text-[18px] leading-[1.55]">{{ t.contactLead }}</p>

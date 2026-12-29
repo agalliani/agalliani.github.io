@@ -3,6 +3,7 @@ import { useHead } from '@unhead/vue'
 import PageLayout from '../components/layout/PageLayout.vue'
 import PageSection from '../components/layout/PageSection.vue'
 import WorkGroupSection from '../components/work/WorkGroupSection.vue'
+import chip from '@/assets/images/work/falaphel-chip.webp'
 import { workByGroup } from '../content/work'
 import { useI18n } from '../composables/useI18n'
 import { pagePaths } from '../i18n/routing'
@@ -24,7 +25,7 @@ useHead(() => ({
 </script>
 
 <template>
-  <PageLayout :title="t.workTitle" :lead="t.workLead">
+  <PageLayout :title="t.workTitle" :lead="t.workLead" :picture="chip">
     <PageSection tone="white">
       <WorkGroupSection v-for="group in workByGroup" :key="group.id" :group="group" />
     </PageSection>
