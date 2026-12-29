@@ -9,3 +9,12 @@ declare module 'vue-router' {
     page?: PageId
   }
 }
+
+// The globals of the two tags loaded by composables/useTracking.
+declare global {
+  interface Window {
+    dataLayer?: unknown[]
+    gtag?: (...args: unknown[]) => void
+    clarity?: ((...args: unknown[]) => void) & { q?: unknown[] }
+  }
+}

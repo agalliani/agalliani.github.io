@@ -4,10 +4,11 @@ import SectionTitle from './SectionTitle.vue'
 import portrait from '@/assets/portrait.webp'
 import ActionLink from './ActionLink.vue'
 import { PROFILES } from '@/site/links'
-import { GOATCOUNTER_CODE } from '@/site/tracking'
 import { useI18n } from '@/composables/useI18n'
+import { useConsent } from '@/composables/useTracking'
 
 const { t } = useI18n()
+const { ask } = useConsent()
 
 const profiles = [
   { label: 'GitHub', url: PROFILES.github },
@@ -41,7 +42,6 @@ const profiles = [
         </div>
       </div>
     </div>
-    <!-- Said only when it is true: without a code nothing is counted. -->
-    <p v-if="GOATCOUNTER_CODE" class="mt-10 text-[16px] leading-[1.5]">{{ t.visitsNote }}</p>
+    <button type="button" class="link mt-8 cursor-pointer py-2.5 text-[16px]" @click="ask">{{ t.consentTitle }}</button>
   </PageSection>
 </template>

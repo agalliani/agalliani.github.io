@@ -38,7 +38,12 @@ const it = {
   contactLead:
     'Ho un Ph.D. in Microelettronica e progetto chip analogici, ma di palloni so ancora poco. Quindi se ne hai già lanciato uno, conosci un fornitore o hai un campo in pianura padana, scrivimi.',
   contactButton: 'Scrivimi su LinkedIn',
-  visitsNote: 'Conto le visite per capire cosa viene letto, ma senza cookie e senza sapere chi sei.',
+
+  consentTitle: 'Preferenze sui cookie',
+  consentText:
+    'Posso usare Google Analytics e Microsoft Clarity? Usano i cookie e registrano come ti muovi nel sito, così capisco cosa viene letto.',
+  consentAccept: 'Accetta',
+  consentRefuse: 'Rifiuta',
 
   notFoundTitle: 'Qui non c’è niente',
   notFoundLead: 'La pagina che cerchi non esiste o è stata spostata.',
@@ -86,7 +91,12 @@ const en: Messages = {
   contactLead:
     'I have a Ph.D. in Microelectronics and I design analog chips, but I still know little about balloons. So if you’ve launched one before, know a supplier or have a field in the Po Valley, write to me.',
   contactButton: 'Message me on LinkedIn',
-  visitsNote: 'I count visits to see what gets read, but without cookies and without knowing who you are.',
+
+  consentTitle: 'Cookie preferences',
+  consentText:
+    'May I use Google Analytics and Microsoft Clarity? They use cookies and record how you move around the site, so I can see what gets read.',
+  consentAccept: 'Accept',
+  consentRefuse: 'Refuse',
 
   notFoundTitle: 'There is nothing here',
   notFoundLead: 'The page you are looking for does not exist or has moved.',

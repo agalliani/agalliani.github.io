@@ -42,7 +42,7 @@ Content, addresses and components are separate. Most changes touch **one content
 | menu labels, headings, meta descriptions | `src/i18n/messages.ts` | |
 | a page address, or an old address to redirect | `src/site/pages.json` | Then mirror `moved` in `vercel.json`; `npm run check` fails if they differ. |
 | LinkedIn, GitHub, CV… | `src/site/links.ts` | |
-| the GoatCounter site code | `src/site/tracking.ts` | Empty = nothing is counted. |
+| the Google Analytics and Clarity ids | `src/site/tracking.ts` | |
 | colours, font | `@theme` in `src/assets/main.css` | |
 | the order of the sections on the home page | `src/views/HomeView.vue` | One component per line. |
 
@@ -125,7 +125,7 @@ Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of 
 - Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ## Notes
-- **Tracking:** `composables/useTracking.ts` is the only module that measures anything. It sends cookieless counts to GoatCounter (site code in `src/site/tracking.ts`; empty = off) and only from the production host. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. The footer tells visitors about it (`visitsNote` in `messages.ts`) only when the site code is set. There is no consent banner **because** there are no cookies and no third-party tags: adding Google Analytics, Clarity or similar means bringing back a banner that really blocks them until accepted.
+- **Tracking and consent:** `composables/useTracking.ts` is the only module that measures anything: Google Analytics and Microsoft Clarity, loaded only after the visitor accepts (`components/ConsentBar.vue`) and only on the production host. Before an answer and after a refusal neither is contacted, so never put their tags in `index.html` or call them from elsewhere. The answer is kept in `localStorage` and can be changed from the footer. A new link needs no code; links of a piece of work sit inside an element with `data-work="<id>"`. The events are listed at the top of the module. In GA4, "Page changes based on browser history events" (Enhanced Measurement) must be off, or every page after the first is counted twice.
 - Pinia is installed and registered but currently unused (no stores).
 - PWA is enabled via `vite-plugin-pwa` (autoUpdate, offline caching of fonts/assets) — config in `vite.config.ts`.
 - The `@` alias resolves to `src/`.
