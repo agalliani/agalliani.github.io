@@ -21,31 +21,22 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { DIST, LOGBOOK, SITE_URL, entryPaths, readPosts, requireDist } from './lib/site.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(__dirname, '../dist');
-const blogDir = path.resolve(__dirname, '../src/content/blog');
-
-const SITE_URL = (process.env.SITE_URL || 'https://andreagalliani.com').replace(/\/+$/, '');
 const AUTHOR = 'Andrea Galliani';
 
-// Mirrors src/i18n/routing.ts and generate-sitemap.js — plain Node can't import
-// the TypeScript module, so the URL layout lives in three places and moves together.
 const FEEDS = {
   it: {
     path: '/rss.xml',
-    blogPath: '/blog',
-    title: 'Blog di Andrea Galliani',
+    title: 'Diario del pallone stratosferico | Andrea Galliani',
     description:
-      'Articoli e note dai progetti che sto costruendo: le scelte, gli errori e i numeri veri.',
+      'Gli articoli di Andrea Galliani sul pallone stratosferico.',
   },
   en: {
     path: '/en/rss.xml',
-    blogPath: '/en/blog',
-    title: 'Andrea Galliani’s Blog',
+    title: 'Stratospheric balloon logbook | Andrea Galliani',
     description:
-      'Notes and articles from the projects I am building: the choices, the mistakes and the real numbers.',
+      'Andrea Galliani’s articles about the stratospheric balloon.',
   },
 };
 
@@ -59,26 +50,17 @@ const cdata = (s) => `<![CDATA[${String(s).replace(/]]>/g, ']]]]><![CDATA[>')}]]
 /** RFC 822, which is what RSS 2.0 requires — not the ISO dates everything else uses. */
 const rfc822 = (date) => new Date(`${date}T09:00:00Z`).toUTCString();
 
-function posts() {
-  if (!fs.existsSync(blogDir)) return [];
-  return fs
-    .readdirSync(blogDir)
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(fs.readFileSync(path.join(blogDir, f), 'utf8')))
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-}
-
 /** The post as it reads in `lang`, or null when it isn't published there. */
 function localize(post, lang) {
-  if (lang === 'it') return { ...post, url: `${SITE_URL}/blog/${post.slug}` };
-  if (!post.en) return null;
+  const urlPath = entryPaths(post)[lang];
+  if (!urlPath) return null;
+  const text = lang === 'en' ? post.en : post;
   return {
     ...post,
-    title: post.en.title,
-    excerpt: post.en.excerpt,
-    html: post.en.html,
-    tags: post.en.tags || post.tags,
-    url: `${SITE_URL}/en/blog/${post.en.slug || post.slug}`,
+    ...text,
+    tags: text.tags || post.tags,
+    url: `${SITE_URL}${urlPath}`,
+    guid: `${SITE_URL}${lang === 'en' ? '/en' : ''}/blog/${text.slug || post.slug}`,
   };
 }
 
@@ -88,9 +70,10 @@ function item(post) {
     '    <item>',
     `      <title>${cdata(post.title)}</title>`,
     `      <link>${esc(post.url)}</link>`,
-    // The permalink identity of the item: readers dedupe on it, so it must be
-    // the canonical URL and must never change once published.
-    `      <guid isPermaLink="true">${esc(post.url)}</guid>`,
+    // The identity of the item: readers dedupe on it, so it must never change
+    // once published. It keeps the /blog address the first posts were born
+    // with, or every subscriber would see them again as new.
+    `      <guid isPermaLink="false">${esc(post.guid)}</guid>`,
     ...(date ? [`      <pubDate>${rfc822(date)}</pubDate>`] : []),
     `      <description>${cdata(post.excerpt)}</description>`,
     `      <content:encoded>${cdata(post.html)}</content:encoded>`,
@@ -102,7 +85,7 @@ function item(post) {
 
 function generateFeed(lang) {
   const feed = FEEDS[lang];
-  const items = posts()
+  const items = readPosts()
     .map((p) => localize(p, lang))
     .filter(Boolean);
 
@@ -113,7 +96,7 @@ function generateFeed(lang) {
     '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
     `    <title>${cdata(feed.title)}</title>`,
-    `    <link>${esc(SITE_URL)}${esc(feed.blogPath)}</link>`,
+    `    <link>${esc(SITE_URL)}${esc(LOGBOOK[lang])}</link>`,
     `    <description>${cdata(feed.description)}</description>`,
     `    <language>${lang === 'it' ? 'it-IT' : 'en-GB'}</language>`,
     // atom:link rel="self" is how a feed states its own address — without it
@@ -125,15 +108,11 @@ function generateFeed(lang) {
     '</rss>',
   ].join('\n');
 
-  const out = path.join(distDir, feed.path);
+  const out = path.join(DIST, feed.path);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, xml, 'utf8');
   console.log(`✅ ${feed.path} generated (${items.length} items)`);
 }
 
-if (!fs.existsSync(distDir)) {
-  console.error('❌ dist/ not found — run `vite build` first.');
-  process.exit(1);
-}
-
+requireDist();
 for (const lang of Object.keys(FEEDS)) generateFeed(lang);

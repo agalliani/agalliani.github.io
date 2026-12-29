@@ -1,13 +1,13 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 import type { BlogPost } from '../types/blog'
 import type { Lang } from '../i18n/messages'
-import { localizePath } from '../i18n/routing'
+import { entryPath, type LangPaths } from '../i18n/routing'
 import { useI18n } from './useI18n'
 
 // Eager glob: every post JSON is bundled and resolved at import time, so there's
 // no async data fetching — vite-ssg can prerender list, post and home sections
-// without onSSRAppRendered. Shared here so the three call sites (BlogListView,
-// BlogPostView, home BlogSection) stay in sync.
+// without onSSRAppRendered. Shared here so the three call sites (LogbookView,
+// LogEntryView, the home page) stay in sync.
 const modules = import.meta.glob<{ default: BlogPost }>('../content/blog/*.json', { eager: true })
 
 const allPosts: BlogPost[] = Object.values(modules)
@@ -28,8 +28,12 @@ const byEnSlug: Record<string, BlogPost> = Object.fromEntries(
 
 /** A post merged with its current-language fields, plus the real URL for each published language. */
 export interface LocalizedBlogPost extends BlogPost {
-  /** `/blog/<slug>` for every language this post is published in — for canonical/hreflang, never guessed from a single slug. */
-  langPaths: Partial<Record<Lang, string>>
+  /** The Italian slug, in both languages: the key of content/logbook-notes.ts. */
+  id: string
+  /** The entry's path for every language this post is published in — for canonical/hreflang, never guessed from a single slug. */
+  langPaths: LangPaths
+  /** Where to link to from the page being rendered. */
+  path: string
   /**
    * The image to represent the post in a card/teaser: the explicit `cover`
    * from frontmatter when there is one, otherwise the first image in the post
@@ -58,15 +62,19 @@ function localize(post: BlogPost, to: Lang): LocalizedBlogPost {
   // Full, already-prefixed paths (langPaths.en must carry the /en prefix
   // itself — the whole point is that it's not derivable from langPaths.it by
   // prefixing, since the slug can differ too).
-  const langPaths: Partial<Record<Lang, string>> = { it: `/blog/${post.slug}` }
-  if (post.en) langPaths.en = localizePath(`/blog/${post.en.slug ?? post.slug}`, 'en')
+  const langPaths: LangPaths = { it: entryPath(post.slug, 'it') }
+  if (post.en) langPaths.en = entryPath(post.en.slug ?? post.slug, 'en')
+  const id = post.slug
+  const path = langPaths[to] ?? langPaths.it!
 
   if (to !== 'en' || !post.en)
-    return { ...post, langPaths, image: post.cover ?? firstImage(post.html) }
+    return { ...post, id, path, langPaths, image: post.cover ?? firstImage(post.html) }
 
   const { title, excerpt, html, tags, slug } = post.en
   return {
     ...post,
+    id,
+    path,
     title,
     excerpt,
     html,

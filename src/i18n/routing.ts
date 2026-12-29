@@ -1,48 +1,42 @@
 // URL layout for the two languages.
 //
-// Italian is the default and lives at the bare paths (/, /projects, /blog/...);
-// English is the same tree under an /en prefix. The URL — not localStorage — is
-// the single source of truth for the current language: that's what makes the
-// English pages crawlable, since a search engine only ever sees the server
-// response for a URL, never a client-side toggle.
+// Every address of the site lives in src/site/pages.json: the router, the
+// prerendered route list (vite.config.ts), canonicals/hreflang, the sitemap,
+// the feeds and the redirect check all read that one file. It is JSON, not TS,
+// so the plain-Node scripts can read it too.
 //
-// Both trees are prerendered by vite-ssg (see `includedRoutes` in
-// vite.config.ts) and cross-linked with hreflang (see composables/useSeo.ts).
+// The URL (not localStorage) is the single source of truth for the current
+// language: a search engine only ever sees the server response for a URL.
 
+import site from '../site/pages.json'
 import type { Lang } from './messages'
 
 export const LANGS: Lang[] = ['it', 'en']
 
 /** The language served at the un-prefixed paths, and the hreflang x-default. */
-export const DEFAULT_LANG: Lang = 'it'
+export const DEFAULT_LANG = site.defaultLang as Lang
+export const SITE_URL = site.siteUrl
 
-export const SITE_URL = 'https://andreagalliani.com'
+export type PageId = keyof typeof site.pages
+export type LangPaths = Partial<Record<Lang, string>>
 
-const PREFIX: Record<Lang, string> = { it: '', en: '/en' }
+export const PAGE_IDS = Object.keys(site.pages) as PageId[]
+/** Old addresses. Served as 301s by vercel.json, and by the router as a fallback. */
+export const MOVED: { from: string; to: string }[] = site.moved
+
+/** The path of a page in both languages. */
+export const pagePaths = (id: PageId): Record<Lang, string> => site.pages[id]
+export const pagePath = (id: PageId, lang: Lang): string => pagePaths(id)[lang]
+
+/** The path of a logbook entry: /hab/<slug>, /en/hab/<slug>. */
+export const entryPath = (slug: string, lang: Lang): string => `${pagePath('logbook', lang)}/${slug}`
 
 // Matches the prefix only as a whole path segment, so a future /english-… page
 // wouldn't be mistaken for the English tree.
-const PREFIX_RE = /^\/en(?=\/|$)/
+const EN_PREFIX = /^\/en(?=\/|$)/
 
 /** The language a path belongs to, read from its prefix. */
-export function langFromPath(path: string): Lang {
-  return PREFIX_RE.test(path) ? 'en' : DEFAULT_LANG
-}
+export const langFromPath = (path: string): Lang => (EN_PREFIX.test(path) ? 'en' : 'it')
 
-/** Strips the language prefix — the language-neutral identity of a page. */
-export function basePath(path: string): string {
-  const stripped = path.replace(PREFIX_RE, '')
-  return stripped === '' ? '/' : stripped
-}
-
-/** The same page in another language: localizePath('/blog', 'en') → '/en/blog'. */
-export function localizePath(path: string, lang: Lang): string {
-  const base = basePath(path)
-  if (lang === DEFAULT_LANG) return base
-  return base === '/' ? PREFIX[lang] : `${PREFIX[lang]}${base}`
-}
-
-/** Absolute URL for a site path — canonicals and og:url must not be relative. */
-export function absoluteUrl(path: string): string {
-  return `${SITE_URL}${path}`
-}
+/** Absolute URL for a site path: canonicals and og:url must not be relative. */
+export const absoluteUrl = (path: string): string => `${SITE_URL}${path}`

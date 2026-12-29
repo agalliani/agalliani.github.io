@@ -1,0 +1,18 @@
+{
+  "siteUrl": "https://andreagalliani.com",
+  "defaultLang": "it",
+  "pages": {
+    "home": { "it": "/", "en": "/en" },
+    "logbook": { "it": "/hab", "en": "/en/hab" },
+    "work": { "it": "/lavori", "en": "/en/work" }
+  },
+  "moved": [
+    { "from": "/blog", "to": "/hab" },
+    { "from": "/blog/:slug", "to": "/hab/:slug" },
+    { "from": "/en/blog/mandare-un-pezzo-di-me-in-stratosfera", "to": "/en/hab/send-a-piece-of-myself-to-the-stratosphere" },
+    { "from": "/en/blog", "to": "/en/hab" },
+    { "from": "/en/blog/:slug", "to": "/en/hab/:slug" },
+    { "from": "/projects", "to": "/lavori" },
+    { "from": "/en/projects", "to": "/en/work" }
+  ]
+}

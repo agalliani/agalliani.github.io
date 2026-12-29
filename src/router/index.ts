@@ -1,48 +1,47 @@
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import { localizePath } from '../i18n/routing'
+import { LANGS, MOVED, PAGE_IDS, entryPath, pagePath, type PageId } from '../i18n/routing'
 
-// Route table only — vite-ssg owns router creation (memory history on the
-// server, web history in the browser), so we no longer call createRouter here.
+// Route table only: vite-ssg owns router creation (memory history on the
+// server, web history in the browser). Paths come from src/site/pages.json;
+// this file only says which view draws which page. A page added there and
+// forgotten here fails the type-check.
 
-// The pages, declared once in their Italian (un-prefixed) form. The English
-// tree is derived below rather than written out twice, so a page can never
-// exist in one language and not the other.
-const pages: RouteRecordRaw[] = [
-  {
-    path: '/',
-    name: 'home',
-    component: HomeView,
-  },
-  {
-    path: '/projects',
-    name: 'projects',
-    // lazy-loaded chunk, prerendered by vite-ssg (see includedRoutes).
-    component: () => import('../views/ProjectsView.vue'),
-  },
-  {
-    path: '/blog',
-    name: 'blog',
-    // route level code-splitting: lazy-loaded chunk, prerendered by vite-ssg.
-    component: () => import('../views/BlogListView.vue'),
-  },
-  {
-    path: '/blog/:slug',
-    name: 'blog-post',
-    component: () => import('../views/BlogPostView.vue'),
-  },
-]
+type View = RouteComponent | (() => Promise<unknown>)
 
-/** The same page under /en, renamed because vue-router requires unique names. */
-const englishVariant = (route: RouteRecordRaw): RouteRecordRaw => ({
-  ...route,
-  path: localizePath(route.path, 'en'),
-  name: `${String(route.name)}-en`,
-})
+const views: Record<PageId, View> = {
+  home: HomeView,
+  logbook: () => import('../views/LogbookView.vue'),
+  work: () => import('../views/WorkView.vue'),
+}
+
+const pages = LANGS.flatMap((lang) =>
+  PAGE_IDS.map((id) => ({
+    path: pagePath(id, lang),
+    name: `${id}-${lang}`,
+    component: views[id],
+    meta: { page: id },
+  })),
+) as RouteRecordRaw[]
+
+const entries: RouteRecordRaw[] = LANGS.map((lang) => ({
+  path: entryPath(':slug', lang),
+  name: `entry-${lang}`,
+  component: () => import('../views/LogEntryView.vue'),
+}))
+
+// vercel.json answers these with a 301 before the app is ever reached. They are
+// repeated here for returning visitors, whose service worker can still open an
+// old address without asking the server.
+const moved: RouteRecordRaw[] = MOVED.map(({ from, to }) => ({
+  path: from,
+  redirect: (route) => to.replace(':slug', String(route.params.slug ?? '')),
+}))
 
 export const routes: RouteRecordRaw[] = [
   ...pages,
-  ...pages.map(englishVariant),
+  ...entries,
+  ...moved,
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',

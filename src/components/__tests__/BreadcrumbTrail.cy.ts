@@ -12,15 +12,15 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: { template: '<div />' } },
-    { path: '/blog', component: { template: '<div />' } },
-    { path: '/blog/:slug', component: { template: '<div />' } },
+    { path: '/hab', component: { template: '<div />' } },
+    { path: '/hab/:slug', component: { template: '<div />' } },
   ],
 })
 
 const items = [
   { name: 'Home', path: '/' },
-  { name: 'Blog', path: '/blog' },
-  { name: 'Un titolo lungo come una frase intera', path: '/blog/un-post' },
+  { name: 'Diario', path: '/hab' },
+  { name: 'Un titolo lungo come una frase intera', path: '/hab/un-post' },
 ]
 
 describe('BreadcrumbTrail', () => {
@@ -35,7 +35,7 @@ describe('BreadcrumbTrail', () => {
   it('renders every ancestor as a real anchor with an href', () => {
     cy.get('nav[aria-label="Breadcrumb"] a').should('have.length', 2)
     cy.get('nav[aria-label="Breadcrumb"] a').eq(0).should('have.attr', 'href', '/')
-    cy.get('nav[aria-label="Breadcrumb"] a').eq(1).should('have.attr', 'href', '/blog')
+    cy.get('nav[aria-label="Breadcrumb"] a').eq(1).should('have.attr', 'href', '/hab')
   })
 
   it('renders the current page as text with aria-current, not as a link', () => {

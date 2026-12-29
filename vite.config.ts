@@ -10,7 +10,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // `ssgOptions` type-checks below.
 import type { } from 'vite-ssg'
 // Shared with the app so the prerendered paths and the router can't drift apart.
-import { localizePath } from './src/i18n/routing'
+import { LANGS, PAGE_IDS, entryPath, pagePath } from './src/i18n/routing'
 
 /**
  * Per-post slugs, read from the synced JSON: the Italian slug always, plus
@@ -31,22 +31,16 @@ function blogPostSlugs(): Array<{ it: string; en?: string }> {
 }
 
 /**
- * Every page, in both languages. The English tree is only indexable because it
- * is prerendered here: without these entries /en/* would fall through to the SPA
- * rewrite and a crawler would get the Italian shell.
- *
- * Blog posts are handled separately from the other pages: their English URL
- * doesn't share the Italian page's slug, so it can't be derived by blindly
- * prefixing `/en` onto the same path like the static pages can.
+ * Every page and every logbook entry, in both languages. The English tree is
+ * only indexable because it is prerendered here: without these entries /en/*
+ * would fall through to the SPA rewrite and a crawler would get an empty shell.
  */
 function allRoutes(): string[] {
-  const staticPages = ['/', '/projects', '/blog']
   const posts = blogPostSlugs()
   return [
-    ...staticPages,
-    ...staticPages.map((p) => localizePath(p, 'en')),
-    ...posts.map((p) => `/blog/${p.it}`),
-    ...posts.filter((p) => p.en).map((p) => `${localizePath('/blog', 'en')}/${p.en}`),
+    ...LANGS.flatMap((lang) => PAGE_IDS.map((id) => pagePath(id, lang))),
+    ...posts.map((p) => entryPath(p.it, 'it')),
+    ...posts.filter((p) => p.en).map((p) => entryPath(p.en!, 'en')),
   ]
 }
 
@@ -57,9 +51,9 @@ export default defineConfig({
     // Emit dist/<route>/index.html so Vercel serves each prerendered route
     // (the filesystem is checked before the SPA rewrite in vercel.json).
     dirStyle: 'nested',
-    // Explicit route list: static routes + every blog post, in both languages;
-    // the catch-all not-found and the /blog/:slug template are intentionally
-    // excluded.
+    // Explicit route list: every page and logbook entry, in both languages; the
+    // catch-all not-found, the /hab/:slug template and the moved addresses are
+    // intentionally excluded.
     includedRoutes: () => allRoutes(),
   },
   plugins: [
@@ -70,10 +64,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'propic.webp'],
       manifest: {
-        name: 'Andrea Galliani Portfolio',
-        short_name: 'AG Portfolio',
-        description: 'Portfolio of Andrea Galliani - AMS Engineer & Full Stack Developer',
-        theme_color: '#0f172a',
+        name: 'Andrea Galliani',
+        short_name: 'A. Galliani',
+        description: 'Il pallone stratosferico di Andrea Galliani, progettato in pubblico',
+        theme_color: '#0a1330',
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -92,52 +86,10 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,json,vue,ts}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        // Pictures are fetched when a page shows them, not all at the first visit.
+        globIgnores: ['images/**', '**/work/**', 'assets/*.webp'],
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/], // Exclude static SEO files
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // <== 365 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'gstatic-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // <== 365 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            urlPattern: /^https:\/\/cdnjs\.cloudflare\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'font-awesome-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // <== 365 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
-        ]
       }
     })
   ],

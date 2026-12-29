@@ -11,35 +11,57 @@
  * del sito, e cambiare un colore qui deve propagarsi ai componenti shadcn.
  * ------------------------------------------------------------------------- */
 @theme {
-  /* --- Home redesign: minimal / Apple-style light palette --- */
-  /* Text */
-  --color-ink: #1d1d1f;
-  --color-ink-soft: #6e6e73;
-  --color-ink-faint: #86868b;
-  /* Surfaces & lines */
-  --color-surface: #f5f5f7;
-  --color-surface-2: #f0f0f2;
-  --color-line: #e8e8ed;
-  --color-line-strong: #d2d2d7;
-  /* Accent */
-  --color-brand: #0071e3;
-  --color-arrow: #c7c7cc;
-  /* Dark blog section */
-  --color-night: #1d1d1f;
-  --color-night-card: #242426;
-  --color-night-line: #3a3a3c;
-  --color-night-line-strong: #5a5a5e;
-  --color-night-text: #a1a1a6;
-  --color-night-faint: #8e8e93;
-  --color-sky: #6ab0ff;
-  --color-badge-line: #3a5a7a;
-  /* Rosso di sistema: nessun equivalente nella palette, serve a --destructive */
+  /* --- La quota: dallo spazio al suolo ---
+   * I toni delle fasce (vedi components/layout/PageSection.vue). */
+  --color-space: #0a1330;
+  --color-sky-high: #17336b;
+  --color-sky-mid: #2f62a8;
+  --color-sky-low: #a9cbe8;
+  --color-air: #cfe3f2;
+  --color-ground: #e3eddc;
+  --color-soil: #16241a;
+  --color-paper: #f1f3ee;
+  /* Testo e linee */
+  --color-snow: #f1f6fb;
+  --color-haze: #c6d5e8;
+  --color-rule: #8894ad;
+  /* Accenti: flare su fondo scuro, ember per il testo su fondo chiaro */
+  --color-flare: #ff8a3d;
+  --color-burst: #d9540b;
+  --color-ember: #b3430a;
+
+  /* Nomi usati dai componenti in ui/ */
+  --color-ink: var(--color-space);
+  --color-ink-soft: #46506b;
+  --color-ink-faint: #59627a;
+  --color-surface: var(--color-paper);
+  --color-surface-2: #e6e9e2;
+  --color-line: #d5dae4;
+  --color-line-strong: var(--color-rule);
+  --color-brand: var(--color-sky-mid);
+  --color-night: var(--color-space);
+  --color-night-card: var(--color-sky-high);
+  --color-night-line: #3b4a70;
+  --color-night-line-strong: #6f7fa6;
+  --color-night-text: var(--color-haze);
+  --color-sky: var(--color-sky-low);
   --color-danger: #d70015;
 
-  /* Fonts */
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  /* Margine laterale di ogni fascia: px-gutter */
+  --spacing-gutter: clamp(20px, 5vw, 64px);
+
+  /* Font: servito dal sito (@fontsource, importato in main.ts) */
+  --font-ui: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+/* Un link nel testo: eredita il colore della fascia, sottolineato. */
+@utility link {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -88,7 +110,7 @@
 /*
  * Il sito è light-only e non esiste alcun toggle che aggiunga `.dark`: questo
  * blocco non è mai attivo oggi. Vale comunque la pena tenerlo mappato sulla
- * palette `night-*` (quella della BlogSection), perché i componenti shadcn
+ * palette `night-*`, perché i componenti shadcn
  * generati contengono classi `dark:` — senza fallback definiti, un eventuale
  * dark mode futuro partirebbe con colori rotti invece che semplicemente
  * inattivi.
@@ -124,12 +146,7 @@
 }
 
 @theme inline {
-  /*
-   * `--font-sans` è lo stack UI del sito, non Geist: l'init di shadcn-vue
-   * inserisce un @import di Google Fonts e forza `font-sans` sul body, cosa
-   * che sostituirebbe il font di sistema su tutto il sito e aggiungerebbe una
-   * richiesta render-blocking. Rimosso di proposito.
-   */
+  /* L'init di shadcn-vue importa Geist da Google Fonts: rimuoverlo se torna. */
   --font-sans: var(--font-ui);
   --font-heading: var(--font-sans);
 
@@ -175,7 +192,15 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    outline-color: var(--color-flare);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
     @apply bg-background text-foreground;

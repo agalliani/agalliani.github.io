@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import { useHead } from '@unhead/vue'
-import ConsentBanner from './components/ConsentBanner.vue'
+import ConsentBar from './components/ConsentBar.vue'
 import { useI18n } from './composables/useI18n'
 
 const { t, lang } = useI18n()
@@ -12,8 +12,9 @@ const { t, lang } = useI18n()
 // and getting it wrong tells crawlers and screen readers the /en pages are
 // Italian.
 useHead(() => ({
-  title: 'Andrea Galliani | AMS Engineer & Ph.D.',
-  titleTemplate: '%s | Andrea Galliani',
+  title: 'Andrea Galliani',
+  titleTemplate: (title) =>
+    !title || title.includes('Andrea Galliani') ? title || 'Andrea Galliani' : `${title} | Andrea Galliani`,
   htmlAttrs: { lang: lang.value },
   // The feed a reader (or a browser extension) autodiscovers — one per
   // language, matching the tree the page belongs to.
@@ -21,14 +22,14 @@ useHead(() => ({
     {
       rel: 'alternate',
       type: 'application/rss+xml',
-      title: lang.value === 'it' ? 'Blog di Andrea Galliani' : 'Andrea Galliani’s Blog',
+      title: t.value.feedTitle,
       href: lang.value === 'it' ? '/rss.xml' : '/en/rss.xml',
     },
   ],
   meta: [
-    { name: 'description', content: t.value.seoSiteDesc },
+    { name: 'description', content: t.value.seoHomeDesc },
     { property: 'og:image', content: 'https://andreagalliani.com/propic.webp' },
-    { name: 'theme-color', content: '#0f172a' },
+    { name: 'theme-color', content: '#0a1330' },
   ],
 }))
 </script>
@@ -36,7 +37,7 @@ useHead(() => ({
 
 <template>
   <RouterView />
-  <!-- Sits here rather than in a view: it has to outlive route changes. -->
-  <ConsentBanner />
+  <!-- Here rather than in a view: it has to outlive route changes. -->
+  <ConsentBar />
 </template>
 
