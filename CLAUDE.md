@@ -120,6 +120,7 @@ Tailwind **v4**, configured in CSS: `src/assets/main.css` is the only source of 
 - Use `as-child` when a Button/BreadcrumbLink wraps a `RouterLink`, so it stays a real `<a href>` for crawlers.
 
 ## Notes
+- **Tracking and consent:** `composables/useConsent.ts` is the only place that loads Google Analytics (`useAnalytics.ts`) and Microsoft Clarity (`useClarity.ts`), and only after the visitor accepts. Never put a third-party tag in `index.html` or call them from elsewhere: a refusal must send nothing to either.
 - Pinia is installed and registered but currently unused (no stores).
 - PWA is enabled via `vite-plugin-pwa` (autoUpdate, offline caching of fonts/assets) — config in `vite.config.ts`.
 - The `@` alias resolves to `src/`.

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '../composables/useI18n'
-import { useConsent, initConsentFromStorage } from '../composables/useConsent'
+import { useConsent } from '../composables/useConsent'
 
 const { t } = useI18n()
 const { consent, grant, deny } = useConsent()
@@ -13,8 +13,8 @@ const { consent, grant, deny } = useConsent()
 // crawler. Flipping the flag in onMounted keeps the server output empty.
 const mounted = ref(false)
 
+// main.ts has already read the stored answer by the time this mounts.
 onMounted(() => {
-  initConsentFromStorage()
   mounted.value = true
 })
 </script>

@@ -1,12 +1,37 @@
-// Thin typed wrapper over gtag.js (loaded in index.html, see the Consent Mode
-// block there). Every helper is a silent no-op when `gtag` isn't there, which
-// covers two real cases: the vite-ssg prerender pass (no `window` at all) and a
-// browser where an ad blocker dropped the tag. Nothing here throws, so call
-// sites never need a guard.
-//
-// Consent is *not* checked here: Consent Mode handles it inside gtag — with
-// `analytics_storage: 'denied'` events still go out, just cookieless. Queueing
-// events ourselves would only duplicate that logic.
+// Thin typed wrapper over gtag.js (Google Analytics 4). The tag is *not* in
+// index.html: startAnalytics() adds it, and only useConsent calls that, once the
+// visitor accepts. Until then, and for anyone who refuses, nothing is requested
+// from Google and every helper here is a silent no-op, so call sites never need
+// a guard. The same goes for the vite-ssg prerender pass, which has no `window`.
+
+const MEASUREMENT_ID = 'G-7NJFPWY2XD'
+
+/** Load gtag.js. Call only after consent; calling it twice does nothing. */
+export function startAnalytics(): void {
+  if (typeof window === 'undefined' || window.gtag) return
+  const layer = (window.dataLayer ??= [])
+  // gtag.js reads the `arguments` object itself, so a rest array won't do.
+  window.gtag = function () {
+    // eslint-disable-next-line prefer-rest-params
+    layer.push(arguments)
+  }
+  // Consent has been given for analytics. The site runs no ads, so those stay off.
+  window.gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  })
+  window.gtag('js', new Date())
+  // No automatic page_view: this is a client-routed SPA, so every view is sent
+  // from the router hook in main.ts (and from useConsent for the current page).
+  window.gtag('config', MEASUREMENT_ID, { send_page_view: false })
+
+  const script = document.createElement('script')
+  script.async = true
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
+  document.head.append(script)
+}
 
 /**
  * Every custom event the site sends. Keeping it a union means a typo fails

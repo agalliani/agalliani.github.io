@@ -6,12 +6,9 @@
 // call *does* touch `window`, hence the guards here. Nothing throws, so call
 // sites never need one of their own.
 //
-// Consent: unlike gtag there are no consent defaults to declare up front, so
-// initClarity() immediately follows init() with an explicit consentV2 state.
-// Until the visitor accepts the banner that state is `denied`, which keeps
-// Clarity cookieless (no first-party _clck/_clsk cookies); useConsent flips it
-// to `granted` on accept. This only takes effect if "Cookie consent" is enabled
-// in the Clarity project settings — otherwise Clarity always sets its cookies.
+// Consent: init() is what downloads the tag, so it is called only by useConsent
+// and only after the visitor accepts. Before that, and after a refusal, nothing
+// is requested from Microsoft.
 
 import Clarity from '@microsoft/clarity'
 
@@ -21,20 +18,12 @@ function ready(): boolean {
   return typeof window !== 'undefined' && typeof window.clarity === 'function'
 }
 
-/** Load the Clarity tag. Client-only, called once from main.ts. */
-export function initClarity(consent: 'granted' | 'denied'): void {
-  if (typeof window === 'undefined') return
+/** Load Clarity. Call only after consent; calling it twice does nothing. */
+export function startClarity(): void {
+  if (typeof window === 'undefined' || ready()) return
   Clarity.init(PROJECT_ID)
-  setClarityConsent(consent)
-}
-
-/**
- * Mirror the banner's answer into Clarity. The site runs no ads, so ad storage
- * stays denied regardless — same rule as the gtag consent update.
- */
-export function setClarityConsent(consent: 'granted' | 'denied'): void {
-  if (!ready()) return
-  Clarity.consentV2({ ad_Storage: 'denied', analytics_Storage: consent })
+  // The site runs no ads, so ad storage stays denied.
+  Clarity.consentV2({ ad_Storage: 'denied', analytics_Storage: 'granted' })
 }
 
 /**

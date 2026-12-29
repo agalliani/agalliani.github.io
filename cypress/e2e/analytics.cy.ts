@@ -2,8 +2,8 @@
 
 // Analytics is fire-and-forget, so the only thing worth asserting is what we
 // push into `dataLayer` — gtag.js itself is Google's problem. Each test stubs
-// nothing: the real inline snippet in index.html runs, and we read back the
-// queue it fills.
+// nothing: the real wrapper in useAnalytics runs, and we read back the queue it
+// fills.
 
 type DataLayerEntry = IArguments | unknown[]
 
@@ -16,13 +16,11 @@ function events(win: Cypress.AUTWindow) {
     .map((args) => ({ name: args[1] as string, params: (args[2] ?? {}) as Record<string, unknown> }))
 }
 
-function consentUpdates(win: Cypress.AUTWindow) {
-  const layer = (win as unknown as { dataLayer?: DataLayerEntry[] }).dataLayer ?? []
-  return Array.from(layer)
-    .map((entry) => Array.from(entry as ArrayLike<unknown>))
-    .filter((args) => args[0] === 'consent' && args[1] === 'update')
-    .map((args) => args[2] as Record<string, string>)
-}
+/** Every script the page added from Google or Microsoft. */
+const tags = (win: Cypress.AUTWindow) =>
+  Array.from(win.document.scripts)
+    .map((s) => s.src)
+    .filter((src) => /googletagmanager|clarity\.ms/.test(src))
 
 describe('analytics', () => {
   describe('consent banner', () => {
@@ -31,28 +29,30 @@ describe('analytics', () => {
       cy.contains('button', 'Accetta').should('be.visible')
 
       // Nothing is granted until the visitor says so.
-      cy.window().then((win) => expect(consentUpdates(win)).to.have.length(0))
+      cy.window().then((win) => expect(tags(win)).to.have.length(0))
 
       cy.contains('button', 'Accetta').click()
       cy.contains('button', 'Accetta').should('not.exist')
       cy.window().then((win) => {
         expect(win.localStorage.getItem('ag-consent')).to.eq('granted')
-        expect(consentUpdates(win).at(-1)).to.include({ analytics_storage: 'granted' })
+        expect(tags(win).join()).to.contain('googletagmanager').and.to.contain('clarity.ms')
+        expect(events(win).filter((e) => e.name === 'page_view')).to.have.length(1)
       })
 
       cy.reload()
       cy.contains('button', 'Accetta').should('not.exist')
     })
 
-    it('remembers "reject" and keeps analytics_storage denied', () => {
+    it('remembers "reject" and never loads Google or Microsoft', () => {
       cy.visit('/')
       cy.contains('button', 'Rifiuta').click()
       cy.window().then((win) => {
         expect(win.localStorage.getItem('ag-consent')).to.eq('denied')
-        expect(consentUpdates(win).at(-1)).to.include({ analytics_storage: 'denied' })
+        expect(tags(win)).to.have.length(0)
       })
       cy.reload()
       cy.contains('button', 'Rifiuta').should('not.exist')
+      cy.window().then((win) => expect(tags(win)).to.have.length(0))
     })
   })
 
